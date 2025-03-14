@@ -17,5 +17,6 @@ Currently available flags:
 - `--reverse` (defaults to false): show input line on top and reverse alphabetical order
 - `--height` (defaults to 50%): screen usage of current terminal
 - ``--show-tags`` (defaults to false): show tags
+- ``--no-url``: hide URLs in fzf selection
 
 

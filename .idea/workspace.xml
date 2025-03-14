@@ -4,7 +4,12 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="74f69290-9484-4ab5-b016-5d1869f60d1a" name="Changes" comment="" />
+    <list default="true" id="74f69290-9484-4ab5-b016-5d1869f60d1a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/copilot/chatSessions/00000000000.xd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/copilot/chatSessions/blobs/version" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/copilot/chatSessions/xd.lck" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -42,6 +47,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "org.rust.first.attach.projects.stats": "true",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -64,6 +70,7 @@
       <workItem from="1710665945192" duration="56000" />
       <workItem from="1710693852448" duration="289000" />
       <workItem from="1710694169340" duration="3514000" />
+      <workItem from="1711969935863" duration="605000" />
     </task>
     <servers />
   </component>
