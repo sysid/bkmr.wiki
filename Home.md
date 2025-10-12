@@ -1,35 +1,59 @@
-# `bkmr` Documentation
+# bkmr Documentation
 
-```bash
-bkmr --help
+Welcome to the complete bkmr documentation. bkmr is a fast, feature-rich CLI tool for bookmark and snippet management with powerful search and execution capabilities.
 
-A Bookmark Manager and Launcher for the Terminal
+## Getting Started
 
-Usage: bkmr [OPTIONS] [NAME] [COMMAND]
+New to bkmr? Start here:
 
-Commands:
-  search      Searches Bookmarks
-  sem-search  Semantic Search with OpenAI
-  open        Open/launch bookmarks
-  add         Add a bookmark
-  delete      Delete bookmarks
-  update      Update bookmarks
-  edit        Edit bookmarks
-  show        Show Bookmarks (list of ids, separated by comma, no blanks)
-  surprise    Opens n random URLs
-  tags        Tag for which related tags should be shown. No input: all tags are printed
-  create-db   Initialize bookmark database
-  backfill    Backfill embeddings for bookmarks
-  load-texts  Load texts for semantic similarity search
-  help        Print this message or the help of the given subcommand(s)
+1. **[Quick Start](./Quick-Start.md)** - Get productive in 5 minutes
+2. **[Installation](./Installation.md)** - Install bkmr on your system
+3. **[Core Concepts](./Core-Concepts.md)** - Understand bookmarks, tags, and content types
+4. **[Basic Usage](./Basic-Usage.md)** - Learn common commands and workflows
 
-Arguments:
-  [NAME]  Optional name to operate on
+## Features
 
-Options:
-  -c, --config <FILE>  Sets a custom config file
-  -d, --debug...       Turn debugging information on
-      --openai         use OpenAI API to embed bookmarks
-  -h, --help           Print help
-  -V, --version        Print version
-```
+### Content Management
+- **[Content Types](./Content-Types.md)** - URLs, snippets, shell scripts, markdown, environment variables
+- **[File Import & Editing](./File-Import-and-Editing.md)** - Import files with frontmatter and smart editing
+- **[Template Interpolation](./Template-Interpolation.md)** - Dynamic content with Jinja2 templates
+
+### Search & Discovery
+- **[Search and Discovery](./Search-and-Discovery.md)** - Full-text search, tags, fuzzy finding
+- **[Semantic Search](./Semantic-Search.md)** - AI-powered search with OpenAI embeddings
+
+### Shell Integration
+- **[Shell Scripts](./Shell-Scripts.md)** - Execute scripts with arguments and create shell stubs
+
+### Editor Integration
+- **[Editor Integration](./Editor-Integration.md)** - LSP server, Neovim plugin, IntelliJ plugin
+
+## Configuration & Customization
+
+- **[Configuration](./Configuration.md)** - Settings, environment variables, and customization options
+- **[Advanced Workflows](./Advanced-Workflows.md)** - Power user techniques and patterns
+
+## Reference
+
+- **[Troubleshooting](./Troubleshooting.md)** - Common issues and solutions
+- **[Development](./Development.md)** - Building from source, testing, contributing
+
+## Quick Command Reference
+
+| Command | Description |
+|---------|-------------|
+| `bkmr add <url> <tags>` | Add a bookmark |
+| `bkmr search <query>` | Search bookmarks |
+| `bkmr search --fzf` | Interactive fuzzy search |
+| `bkmr open <id>` | Open/execute bookmark |
+| `bkmr edit <id>` | Edit bookmark (smart editing) |
+| `bkmr tags` | List all tags |
+
+For complete command reference, see [Basic Usage](./Basic-Usage.md).
+
+## External Resources
+
+- [GitHub Repository](https://github.com/sysid/bkmr)
+- [Neovim Plugin](https://github.com/sysid/bkmr-nvim)
+- [IntelliJ Plugin](https://github.com/sysid/bkmr-intellij-plugin)
+- [Crates.io](https://crates.io/crates/bkmr)

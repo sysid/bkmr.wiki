@@ -1,66 +1,155 @@
-# Embeddings
-Embeddings are a way to represent text as a vector in a high-dimensional space.
-The distance between two vectors can be used to measure the similarity between the texts they represent.
-This powerful principle allows for semantic search, where the meaning of the text is taken into account, not just the words.
+# Semantic Search
 
-However, for embeddings to add value, context is required. Bare bookmarks do not provide a lot of content to work with.
-`bkmr` uses the title, tags and comments as input to the OpenAI Embeddings API.
+`bkmr` offers powerful semantic search capabilities, allowing you to find relevant content based on meaning rather than just keywords. This AI-powered feature helps developers locate information even when they don't remember the exact terms or tags.
 
-The more context you add via comments, the better the results will be.
+## How It Works
 
-![sem_search](images/sem_search.png)
+Semantic search uses AI embeddings (vector representations of text) to capture the meaning of your bookmarks and queries. This allows `bkmr` to find content that's conceptually related, even when it doesn't contain the exact search terms.
 
-## Usage
-The `--openai` flag enables semantic search using OpenAI's Embeddings. The `OPENAI_API_KEY` environment variable must be set.
+## Requirements
 
-- embeddings will increase DB size since every embeddings has got 1536 dimensions.
-- requires the `--openai` flag.
+- OpenAI API key set as environment variable: `OPENAI_API_KEY`
+- The `--openai` flag when running commands that use embeddings
+
+## Basic Usage
 
 ```bash
-export OPENAI_API_KEY=<your-key>
+# Enable OpenAI embeddings and search for conceptually similar content
+bkmr --openai sem-search "containerized application security"
 
-# Use semantic search
-bkmr --openai sem-search "python security"  # requires OPENAI_API_KEY
+# Limit results to top 5 matches
+bkmr --openai sem-search "event-driven architecture" --limit 5
 
-# Search DB for bookmarks which do nat have embeddings and create them
+# Non-interactive mode
+bkmr --openai sem-search "microservice patterns" --np
+```
+
+## Integration with Smart Actions
+
+Semantic search results work seamlessly with the action system. Each result will trigger the appropriate action based on its content type:
+
+```bash
+# Find and render documentation about Kubernetes
+bkmr --openai sem-search "kubernetes pod configuration"
+
+# Find and execute shell scripts related to deployment
+bkmr --openai sem-search "deployment automation script"
+
+# Find and copy code snippets for error handling
+bkmr --openai sem-search "error handling patterns"
+```
+
+## Managing Embeddable Content
+
+Not all content benefits from semantic embeddings. By default, new bookmarks are not marked as embeddable to save API costs.
+
+```bash
+# Mark a bookmark as embeddable (will generate embeddings)
+bkmr set-embeddable 123 --enable
+
+# Mark a bookmark as non-embeddable
+bkmr set-embeddable 123 --disable
+
+# Backfill embeddings for all embeddable bookmarks
 bkmr --openai backfill
+
+# Preview what would be backfilled without making changes
+bkmr --openai backfill --dry-run
 ```
-`bkrm` is smart enough to only reach out to OpenAI if the bookmark has changed. It maintains a content checksum.
-If you do not want to use this feature, just do not set `--openai`. Everything works just fine without
-semantic search.
 
+## Interactive Search Mode
 
-## Semantic Search for all your data
-`bkmr` data model is flexible enough to generalize the idea of semantic search to arbitrary data.
-When interpreting the URL as a local file, the file content can be used as input to the OpenAI Embeddings API.
-After importing the data, the bookmark table will hold the embeddings with its associated URL or file path.
+When using semantic search without the `--np` flag, you'll get an interactive interface:
+
+1. Results are displayed with their similarity scores
+2. You can select which result(s) to open
+3. The appropriate action will be executed based on content type
+
+## Loading Text Documents
+
+You can import text documents to make them searchable via semantic search:
 
 ```bash
-bkmr --openai load-texts tokenized.ndjson
+# Import text documents from a JSON file
+bkmr --openai load-texts path/to/documents.jsonl
+
+# Preview importing without making changes
+bkmr --openai load-texts path/to/documents.jsonl --dry-run
 ```
 
-The `tokenized.ndjson` file must contain a list of dictionaries with the following keys:
-- `id`: unique identifier (URL or file path)
-- `content`: the text to be embedded for semantic search
+The file should be in NDJSON format (one JSON object per line):
 
-Example:
 ```json
-{
-  "id": "$VIMWIKI_PATH/help/qk/quarkus.md:0",
-  "content": "..."
-}
-{
-  "id": "$VIMWIKI_PATH/help/qk/quarkus.md:1",
-  "content": "..."
-}
-{
-  "id": "$VIMWIKI_PATH/help/qk/quarkus.md:2",
-  "content": "..."
-}
+{"id": "doc1.md", "content": "This is the content of document 1."}
+{"id": "doc2.md", "content": "This is the content of document 2."}
 ```
 
-### Preparation of data
-[prepembd](https://github.com/sysid/prepembd) is a little utility to scan a directory for markdown files
-and create a `tokenized.ndjson` input file for `bkmr --openai load-texts`. It allows for filtering of sensitive data
-and ensures that the chunk size is not too large for the OpenAI API.
+## Markdown File Content Embedding
 
+When working with markdown file references, `bkmr` can automatically embed the file content for semantic search when the file changes:
+
+```bash
+# Add a markdown file reference with embedding enabled
+bkmr --openai add "~/documents/research.md" research,notes --type md
+
+# The content is automatically read, embedded, and a content hash is stored
+```
+
+When you access the bookmark later:
+1. The file is read again
+2. If the content has changed (detected via content hash), a new embedding is generated
+3. The markdown is rendered with the updated content
+
+This ensures your semantic search always uses the latest version of your documents without manual intervention.
+
+## Developer Workflow Benefits
+
+Semantic search transforms how developers access information:
+
+1. **Concept-based retrieval** - Find information based on concepts, not just keywords
+2. **Natural language queries** - Search the way you think, not how you tagged content
+3. **Comprehensive knowledge base** - Build a personal AI-powered documentation system
+4. **Action-ready results** - Results are immediately actionable based on content type
+5. **Up-to-date content** - File content is automatically re-embedded when it changes
+
+## Technical Details
+
+- `bkmr` uses OpenAI's text-embedding-ada-002 model by default
+- Only portions of bookmarks marked as embeddable are sent to OpenAI for embedding generation
+- Embeddings and content hashes are stored locally in your database
+- Similarity is calculated using cosine similarity between vector representations
+- File content is tracked using content hashes to minimize unnecessary API calls
+
+## Optimal Content for Embeddings
+
+Not all content types benefit equally from embeddings. Consider enabling embeddings for:
+
+- Technical documentation and notes
+- Complex code snippets with explanatory comments
+- Project descriptions and requirements
+- Reference materials and guides
+- Markdown files that change frequently
+
+Content that may not benefit as much:
+- Very short snippets or one-liners
+- URLs without descriptive content
+- Binary files or executables
+
+## Privacy Considerations
+
+When using the OpenAI integration:
+
+- Content from your bookmarks is sent to OpenAI's API for embedding generation
+- No content is stored by OpenAI, but it may be used to improve their services
+- If you have privacy concerns, consider carefully which bookmarks you mark as embeddable
+
+## Combining with Template Interpolation
+
+Semantic search works with template-enabled content but searches the template itself rather than rendered content. Keep this in mind when creating searchable templates.
+
+## Related Pages
+
+- **[Search and Discovery](./Search-and-Discovery.md)** - Full-text search and tags
+- **[Configuration](./Configuration.md)** - OpenAI API key setup
+- **[Content Types](./Content-Types.md)** - Understanding content types
+- **[Advanced Workflows](./Advanced-Workflows.md)** - Power user patterns
