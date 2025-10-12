@@ -752,8 +752,8 @@ impl From<DomainError> for ApplicationError {
 
 ## Related Pages
 
-- **[Installation](./Installation.md)** - Installation instructions
-- **[Basic Usage](./Basic-Usage.md)** - Using bkmr
-- **[Troubleshooting](./Troubleshooting.md)** - Common issues
-- **[Configuration](./Configuration.md)** - Configuration details
-- **[Editor Integration](./Editor-Integration.md)** - LSP implementation
+- **[Installation](Installation)** - Installation instructions
+- **[Basic Usage](Basic-Usage)** - Using bkmr
+- **[Troubleshooting](Troubleshooting)** - Common issues
+- **[Configuration](Configuration)** - Configuration details
+- **[Editor Integration](Editor-Integration)** - LSP implementation

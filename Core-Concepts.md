@@ -54,7 +54,7 @@ Special tags that determine how bkmr handles content:
 
 ## Content Types
 
-Content types determine how bkmr processes and presents your bookmarks. See [Content Types](./Content-Types.md) for detailed information.
+Content types determine how bkmr processes and presents your bookmarks. See [Content Types](Content-Types) for detailed information.
 
 ### Common Content Types
 
@@ -132,7 +132,7 @@ bkmr --openai sem-search "deploy automation"
 # Finds conceptually similar content
 ```
 
-See [Search and Discovery](./Search-and-Discovery.md) for comprehensive search documentation.
+See [Search and Discovery](Search-and-Discovery) for comprehensive search documentation.
 
 ## File Integration
 
@@ -146,7 +146,7 @@ bkmr import-files ~/scripts/backup.sh
 bkmr edit <imported-id>
 ```
 
-See [File Import and Editing](./File-Import-and-Editing.md) for details.
+See [File Import and Editing](File-Import-and-Editing) for details.
 
 ## Template Interpolation
 
@@ -160,10 +160,10 @@ bkmr add "https://reports.com/{{ current_date | strftime('%Y-%m-%d') }}" reports
 bkmr add "export PATH={{ env('HOME') }}/bin:\$PATH" env,_env_
 ```
 
-See [Template Interpolation](./Template-Interpolation.md) for details.
+See [Template Interpolation](Template-Interpolation) for details.
 
 ## Next Steps
 
-- **[Basic Usage](./Basic-Usage.md)** - Learn common commands
-- **[Content Types](./Content-Types.md)** - Deep dive into each content type
-- **[Search and Discovery](./Search-and-Discovery.md)** - Master search techniques
+- **[Basic Usage](Basic-Usage)** - Learn common commands
+- **[Content Types](Content-Types)** - Deep dive into each content type
+- **[Search and Discovery](Search-and-Discovery)** - Master search techniques

@@ -149,7 +149,7 @@ Semantic search works with template-enabled content but searches the template it
 
 ## Related Pages
 
-- **[Search and Discovery](./Search-and-Discovery.md)** - Full-text search and tags
-- **[Configuration](./Configuration.md)** - OpenAI API key setup
-- **[Content Types](./Content-Types.md)** - Understanding content types
-- **[Advanced Workflows](./Advanced-Workflows.md)** - Power user patterns
+- **[Search and Discovery](Search-and-Discovery)** - Full-text search and tags
+- **[Configuration](Configuration)** - OpenAI API key setup
+- **[Content Types](Content-Types)** - Understanding content types
+- **[Advanced Workflows](Advanced-Workflows)** - Power user patterns

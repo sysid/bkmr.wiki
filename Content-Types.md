@@ -52,7 +52,7 @@ bkmr add "docker run -it --rm -v \$(pwd):/app node:18 npm test" docker,testing -
 - Template interpolation for dynamic values
 
 **LSP Integration:**
-Code snippets can be accessed directly in your editor via the built-in LSP server. See [Editor Integration](./Editor-Integration.md) for setup instructions.
+Code snippets can be accessed directly in your editor via the built-in LSP server. See [Editor Integration](Editor-Integration) for setup instructions.
 
 ## Shell Scripts (`_shell_`)
 
@@ -99,7 +99,7 @@ export BKMR_SHELL_INTERACTIVE=false
 interactive = false
 ```
 
-**For detailed shell script management, see [Shell Scripts](./Shell-Scripts.md).**
+**For detailed shell script management, see [Shell Scripts](Shell-Scripts).**
 
 ## Markdown Documents (`_md_`)
 
@@ -262,7 +262,7 @@ bkmr add "#!/bin/bash\necho 'Deployment on {{ current_date }}'\necho 'Branch: {{
 bkmr add "export PROJECT_ROOT={{ env('HOME') }}/projects\nexport BUILD_TIME={{ current_date | strftime('%Y%m%d_%H%M%S') }}" build-env --type env
 ```
 
-**For complete template documentation, see [Template Interpolation](./Template-Interpolation.md).**
+**For complete template documentation, see [Template Interpolation](Template-Interpolation).**
 
 ## Smart Actions in Practice
 
@@ -335,8 +335,8 @@ bkmr add "script content" deploy,production --type shell
 
 ## Related Pages
 
-- **[Shell Scripts](./Shell-Scripts.md)** - Detailed shell script management
-- **[Template Interpolation](./Template-Interpolation.md)** - Dynamic content
-- **[File Import and Editing](./File-Import-and-Editing.md)** - File integration
-- **[Search and Discovery](./Search-and-Discovery.md)** - Finding content
-- **[Editor Integration](./Editor-Integration.md)** - LSP integration for snippets
+- **[Shell Scripts](Shell-Scripts)** - Detailed shell script management
+- **[Template Interpolation](Template-Interpolation)** - Dynamic content
+- **[File Import and Editing](File-Import-and-Editing)** - File integration
+- **[Search and Discovery](Search-and-Discovery)** - Finding content
+- **[Editor Integration](Editor-Integration)** - LSP integration for snippets

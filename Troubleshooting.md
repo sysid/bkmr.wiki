@@ -991,10 +991,10 @@ bkmr --version
 
 ## Related Pages
 
-- **[Installation](./Installation.md)** - Installation troubleshooting
-- **[Configuration](./Configuration.md)** - Configuration details
-- **[Basic Usage](./Basic-Usage.md)** - Common usage patterns
-- **[Search and Discovery](./Search-and-Discovery.md)** - Search troubleshooting
-- **[Shell Scripts](./Shell-Scripts.md)** - Shell execution issues
-- **[Template Interpolation](./Template-Interpolation.md)** - Template issues
-- **[Editor Integration](./Editor-Integration.md)** - LSP troubleshooting
+- **[Installation](Installation)** - Installation troubleshooting
+- **[Configuration](Configuration)** - Configuration details
+- **[Basic Usage](Basic-Usage)** - Common usage patterns
+- **[Search and Discovery](Search-and-Discovery)** - Search troubleshooting
+- **[Shell Scripts](Shell-Scripts)** - Shell execution issues
+- **[Template Interpolation](Template-Interpolation)** - Template issues
+- **[Editor Integration](Editor-Integration)** - LSP troubleshooting

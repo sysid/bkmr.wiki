@@ -419,8 +419,8 @@ bkmr open --no-edit <id> -- staging
 
 ## Related Pages
 
-- **[Content Types](./Content-Types.md)** - Shell script content type details
-- **[Configuration](./Configuration.md)** - Shell execution configuration
-- **[Advanced Workflows](./Advanced-Workflows.md)** - Automation patterns
-- **[Search and Discovery](./Search-and-Discovery.md)** - Finding shell scripts
-- **[Basic Usage](./Basic-Usage.md)** - Common shell script commands
+- **[Content Types](Content-Types)** - Shell script content type details
+- **[Configuration](Configuration)** - Shell execution configuration
+- **[Advanced Workflows](Advanced-Workflows)** - Automation patterns
+- **[Search and Discovery](Search-and-Discovery)** - Finding shell scripts
+- **[Basic Usage](Basic-Usage)** - Common shell script commands

@@ -1,6 +1,6 @@
 # Basic Usage
 
-This guide covers the most common bkmr operations for daily use. For advanced features, see [Advanced Workflows](./Advanced-Workflows.md).
+This guide covers the most common bkmr operations for daily use. For advanced features, see [Advanced Workflows](Advanced-Workflows).
 
 ## Overview
 
@@ -616,7 +616,7 @@ bkmr add 'Host: {{ "hostname" | shell }}' system,_snip_ --title "Hostname"
 **Manual (Flag Required):**
 - Search results: `bkmr search --interpolate "backup"`
 
-See [Template Interpolation](./Template-Interpolation.md) for complete documentation.
+See [Template Interpolation](Template-Interpolation) for complete documentation.
 
 ## Common Workflows
 
@@ -724,7 +724,7 @@ export BKMR_FZF_OPTS="--height 80% --reverse"
 export EDITOR="vim"
 ```
 
-See [Configuration](./Configuration.md) for complete documentation.
+See [Configuration](Configuration) for complete documentation.
 
 ## Shell Aliases and Functions
 
@@ -830,11 +830,11 @@ bkmr delete $(bkmr search -t deprecated --np)
 
 ## Related Pages
 
-- **[Quick Start](./Quick-Start.md)** - 5-minute introduction
-- **[Core Concepts](./Core-Concepts.md)** - Understanding tags and system tags
-- **[Search and Discovery](./Search-and-Discovery.md)** - Advanced search techniques
-- **[Content Types](./Content-Types.md)** - Understanding different content types
-- **[Shell Scripts](./Shell-Scripts.md)** - Shell script management
-- **[File Import and Editing](./File-Import-and-Editing.md)** - File import system
-- **[Configuration](./Configuration.md)** - Complete configuration reference
-- **[Advanced Workflows](./Advanced-Workflows.md)** - Power user techniques
+- **[Quick Start](Quick-Start)** - 5-minute introduction
+- **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
+- **[Search and Discovery](Search-and-Discovery)** - Advanced search techniques
+- **[Content Types](Content-Types)** - Understanding different content types
+- **[Shell Scripts](Shell-Scripts)** - Shell script management
+- **[File Import and Editing](File-Import-and-Editing)** - File import system
+- **[Configuration](Configuration)** - Complete configuration reference
+- **[Advanced Workflows](Advanced-Workflows)** - Power user techniques

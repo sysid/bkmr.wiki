@@ -650,8 +650,8 @@ Be cautious with shell commands in templates:
 
 ## Related Pages
 
-- **[Content Types](./Content-Types.md)** - How interpolation works with different content types
-- **[Shell Scripts](./Shell-Scripts.md)** - Using templates in shell script bookmarks
-- **[Search and Discovery](./Search-and-Discovery.md)** - Searching with and without interpolation
-- **[Configuration](./Configuration.md)** - Template-related configuration
-- **[Basic Usage](./Basic-Usage.md)** - Common template patterns in daily workflows
+- **[Content Types](Content-Types)** - How interpolation works with different content types
+- **[Shell Scripts](Shell-Scripts)** - Using templates in shell script bookmarks
+- **[Search and Discovery](Search-and-Discovery)** - Searching with and without interpolation
+- **[Configuration](Configuration)** - Template-related configuration
+- **[Basic Usage](Basic-Usage)** - Common template patterns in daily workflows

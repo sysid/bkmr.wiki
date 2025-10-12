@@ -550,8 +550,8 @@ bkmr import-files large-directory/ --update --delete-missing
 
 ## Related Pages
 
-- **[Content Types](./Content-Types.md)** - Understanding system tags and actions
-- **[Configuration](./Configuration.md)** - Base path configuration details
-- **[Basic Usage](./Basic-Usage.md)** - Import and edit commands
-- **[Shell Scripts](./Shell-Scripts.md)** - Working with imported shell scripts
-- **[Search and Discovery](./Search-and-Discovery.md)** - Finding imported files
+- **[Content Types](Content-Types)** - Understanding system tags and actions
+- **[Configuration](Configuration)** - Base path configuration details
+- **[Basic Usage](Basic-Usage)** - Import and edit commands
+- **[Shell Scripts](Shell-Scripts)** - Working with imported shell scripts
+- **[Search and Discovery](Search-and-Discovery)** - Finding imported files

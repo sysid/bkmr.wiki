@@ -918,10 +918,10 @@ bkmr search "docker"
 
 ## Related Pages
 
-- **[Core Concepts](./Core-Concepts.md)** - Understanding tags and system tags
-- **[Search and Discovery](./Search-and-Discovery.md)** - FTS and tag filtering
-- **[Shell Scripts](./Shell-Scripts.md)** - Shell function stubs and execution
-- **[Template Interpolation](./Template-Interpolation.md)** - Dynamic content
-- **[Configuration](./Configuration.md)** - Advanced configuration options
-- **[File Import and Editing](./File-Import-and-Editing.md)** - File import workflows
-- **[Content Types](./Content-Types.md)** - Understanding content-specific actions
+- **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
+- **[Search and Discovery](Search-and-Discovery)** - FTS and tag filtering
+- **[Shell Scripts](Shell-Scripts)** - Shell function stubs and execution
+- **[Template Interpolation](Template-Interpolation)** - Dynamic content
+- **[Configuration](Configuration)** - Advanced configuration options
+- **[File Import and Editing](File-Import-and-Editing)** - File import workflows
+- **[Content Types](Content-Types)** - Understanding content-specific actions

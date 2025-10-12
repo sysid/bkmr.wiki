@@ -459,7 +459,7 @@ USER={{ env("USER") }}
 TIMESTAMP={{ current_date | strftime("%s") }}' _snip_ --title "Config"
 ```
 
-See **[Template Interpolation](./Template-Interpolation.md)** for complete template documentation.
+See **[Template Interpolation](Template-Interpolation)** for complete template documentation.
 
 ## Plain Text Snippets
 
@@ -764,8 +764,8 @@ The bkmr LSP server is built into the binary and provides:
 
 ## Related Pages
 
-- **[Content Types](./Content-Types.md)** - Understanding snippet system tags
-- **[Template Interpolation](./Template-Interpolation.md)** - Dynamic snippet content
-- **[Search and Discovery](./Search-and-Discovery.md)** - Finding and managing snippets
-- **[Configuration](./Configuration.md)** - LSP and snippet configuration
-- **[Basic Usage](./Basic-Usage.md)** - Creating and managing snippets via CLI
+- **[Content Types](Content-Types)** - Understanding snippet system tags
+- **[Template Interpolation](Template-Interpolation)** - Dynamic snippet content
+- **[Search and Discovery](Search-and-Discovery)** - Finding and managing snippets
+- **[Configuration](Configuration)** - LSP and snippet configuration
+- **[Basic Usage](Basic-Usage)** - Creating and managing snippets via CLI

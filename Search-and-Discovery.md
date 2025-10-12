@@ -227,7 +227,7 @@ bkmr --openai sem-search "containerized application security"
 bkmr --openai sem-search "deploy automation" --limit 5
 ```
 
-**See [Semantic Search](./Semantic-Search.md) for complete documentation.**
+**See [Semantic Search](Semantic-Search) for complete documentation.**
 
 ## Advanced Search Techniques
 
@@ -382,8 +382,8 @@ bkmr search "docker"
 
 ## Related Pages
 
-- **[Core Concepts](./Core-Concepts.md)** - Understanding tags and system tags
-- **[Basic Usage](./Basic-Usage.md)** - Common search commands
-- **[Advanced Workflows](./Advanced-Workflows.md)** - Power user search patterns
-- **[Semantic Search](./Semantic-Search.md)** - AI-powered search
-- **[Configuration](./Configuration.md)** - FZF and search configuration
+- **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
+- **[Basic Usage](Basic-Usage)** - Common search commands
+- **[Advanced Workflows](Advanced-Workflows)** - Power user search patterns
+- **[Semantic Search](Semantic-Search)** - AI-powered search
+- **[Configuration](Configuration)** - FZF and search configuration

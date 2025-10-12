@@ -103,10 +103,10 @@ brew upgrade bkmr
 
 ## Troubleshooting Installation
 
-For more issues, see [Troubleshooting](./Troubleshooting.md).
+For more issues, see [Troubleshooting](Troubleshooting).
 
 ## Next Steps
 
-- **[Quick Start](./Quick-Start.md)** - Get productive in 5 minutes
-- **[Configuration](./Configuration.md)** - Customize bkmr settings
-- **[Basic Usage](./Basic-Usage.md)** - Learn common commands
+- **[Quick Start](Quick-Start)** - Get productive in 5 minutes
+- **[Configuration](Configuration)** - Customize bkmr settings
+- **[Basic Usage](Basic-Usage)** - Learn common commands

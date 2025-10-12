@@ -17,7 +17,7 @@ pip install bkmr
 brew install bkmr
 ```
 
-For detailed installation instructions, see [Installation](./Installation.md).
+For detailed installation instructions, see [Installation](Installation).
 
 ## Initial Setup
 
@@ -101,11 +101,11 @@ bkmr search --fzf
 
 Now that you've got the basics, explore:
 
-- **[Content Types](./Content-Types.md)** - Learn about all content types and their actions
-- **[Search and Discovery](./Search-and-Discovery.md)** - Master search, tags, and filters
-- **[Shell Scripts](./Shell-Scripts.md)** - Advanced shell script management
-- **[Editor Integration](./Editor-Integration.md)** - Use bkmr in your editor with LSP
-- **[Configuration](./Configuration.md)** - Customize bkmr to your workflow
+- **[Content Types](Content-Types)** - Learn about all content types and their actions
+- **[Search and Discovery](Search-and-Discovery)** - Master search, tags, and filters
+- **[Shell Scripts](Shell-Scripts)** - Advanced shell script management
+- **[Editor Integration](Editor-Integration)** - Use bkmr in your editor with LSP
+- **[Configuration](Configuration)** - Customize bkmr to your workflow
 
 ## Common Commands
 
@@ -126,4 +126,4 @@ bkmr tags
 bkmr show <id>
 ```
 
-For complete command reference, see [Basic Usage](./Basic-Usage.md).
+For complete command reference, see [Basic Usage](Basic-Usage).
