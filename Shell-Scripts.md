@@ -319,6 +319,127 @@ bkmr show <id> | grep "_shell_"
 declare -F | grep -E "(backup|deploy|monitoring)"
 ```
 
+## Shell History Integration
+
+When bkmr executes a shell script directly, the command doesn't appear in your shell history. This
+is due to Unix process isolation - child processes cannot modify the parent shell's in-memory
+history.
+
+The `--stdout` flag solves this by outputting the interpolated command to stdout instead of
+executing it, enabling shell wrapper functions to capture the command, add it to history, and
+execute it.
+
+### Pattern 1: Execute with History
+
+Add command to history and execute immediately:
+
+#### Bash
+
+```bash
+_bkmr_exec() {
+    local cmd
+    cmd=$(bkmr open "$1" --stdout 2>/dev/null)
+    if [[ -n "$cmd" ]]; then
+        history -s "$cmd"
+        eval "$cmd"
+    fi
+}
+
+# Interactive search version
+_bkmr_search_exec() {
+    local cmd
+    cmd=$(bkmr search --fzf --stdout "$@" 2>/dev/null)
+    if [[ -n "$cmd" ]]; then
+        history -s "$cmd"
+        eval "$cmd"
+    fi
+}
+```
+
+#### Zsh
+
+```zsh
+_bkmr_exec() {
+    local cmd
+    cmd=$(bkmr open "$1" --stdout 2>/dev/null)
+    if [[ -n "$cmd" ]]; then
+        print -s "$cmd"
+        eval "$cmd"
+    fi
+}
+
+_bkmr_search_exec() {
+    local cmd
+    cmd=$(bkmr search --fzf --stdout "$@" 2>/dev/null)
+    if [[ -n "$cmd" ]]; then
+        print -s "$cmd"
+        eval "$cmd"
+    fi
+}
+```
+
+### Pattern 2: Command-Line Buffer (Recommended)
+
+Places the command on the command line for review before execution. This is the preferred pattern
+because:
+
+- User can review/edit the command before execution
+- Shell handles history naturally when user presses Enter
+- Safer for potentially destructive commands
+
+#### Bash
+
+Uses `READLINE_LINE` and `READLINE_POINT` with `bind -x`:
+
+```bash
+_bkmr_widget() {
+    local raw output
+
+    raw=$(bkmr search \
+        --stdout --fzf --fzf-style enhanced \
+        --Ntags-prefix _imported_,prompt \
+        --ntags-prefix _snip_,_shell_ 2>/dev/null) || return
+
+    # strip ANSI escape sequences
+    output=$(printf '%s' "$raw" | perl -pe 's/\e\[[0-9;?]*[ -\/]*[@-~]//g')
+
+    [[ -n $output ]] || return
+
+    READLINE_LINE=$output
+    READLINE_POINT=${#READLINE_LINE}
+}
+
+# Bind to Ctrl+B
+bind -x '"\C-b": _bkmr_widget'
+```
+
+#### Zsh
+
+Uses `LBUFFER` with ZLE (Zsh Line Editor):
+
+```zsh
+_bkmr_widget() {
+    local output
+    output=$(bkmr search --fzf --stdout 2>/dev/null)
+    if [[ -n "$output" ]]; then
+        LBUFFER="$output"
+        zle redisplay
+    fi
+}
+
+zle -N _bkmr_widget
+bindkey '^b' _bkmr_widget
+```
+
+### Usage Examples
+
+Using the widget (Ctrl+B):
+1. Press Ctrl+B
+2. Select from FZF
+3. Command appears on command line
+4. Review/edit, then press Enter
+5. Command is now in shell history
+
 ## Configuration
 
 ### Disable Interactive Mode Globally
