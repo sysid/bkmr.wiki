@@ -5,6 +5,17 @@
 - No dependencies required for basic functionality
 - Optional: OpenAI API key for semantic search
 
+### Linux Clipboard Dependencies
+
+On Linux, bkmr uses external clipboard tools (it cannot use the system clipboard directly because clipboard data is process-owned and would be lost when bkmr exits):
+
+| Display Server | Required Package | Install Command |
+|----------------|------------------|-----------------|
+| Wayland | `wl-clipboard` | `sudo apt install wl-clipboard` |
+| X11 | `xclip` or `xsel` | `sudo apt install xclip` |
+
+bkmr auto-detects Wayland vs X11 via `WAYLAND_DISPLAY`. For X11, it tries xclip first, then falls back to xsel if xclip is not installed.
+
 ## Installation Methods
 
 ### Cargo (Recommended for Rust users)

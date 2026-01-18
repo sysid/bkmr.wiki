@@ -299,32 +299,42 @@ bkmr -d -d open <id>  # More verbose
 
 **Problem:** Content not copying to clipboard
 
+**Background:** On Linux, clipboard data is process-owned. If bkmr exits immediately, the content is lost. bkmr delegates to external tools that fork into the background and manage clipboard ownership correctly.
+
 **Solutions:**
 
 **macOS:**
 ```bash
-# Verify pbcopy works
+# Uses arboard library - no external tools needed
+# Verify system clipboard works
 echo "test" | pbcopy
 pbpaste
 ```
 
 **Linux (X11):**
 ```bash
-# Install xclip if missing
-sudo apt install xclip      # Debian/Ubuntu
+# bkmr tries xclip first, falls back to xsel if not found
+# Install one of them:
+sudo apt install xclip      # Debian/Ubuntu (preferred)
+sudo apt install xsel       # Alternative
 sudo pacman -S xclip        # Arch
+sudo pacman -S xsel         # Arch alternative
 
 # Test xclip
 echo "test" | xclip -selection clipboard
 xclip -o -selection clipboard
+
+# Test xsel
+echo "test" | xsel --clipboard --input
+xsel --clipboard --output
 ```
 
 **Linux (Wayland):**
 ```bash
-# Verify Wayland clipboard support
-echo $XDG_SESSION_TYPE  # Should show "wayland"
+# Verify you're on Wayland
+echo $WAYLAND_DISPLAY  # Should be set (e.g., "wayland-0")
 
-# Install wl-clipboard if missing
+# Install wl-clipboard
 sudo apt install wl-clipboard      # Debian/Ubuntu
 sudo pacman -S wl-clipboard        # Arch
 
@@ -333,12 +343,26 @@ echo "test" | wl-copy
 wl-paste
 ```
 
-**Compatibility Check:**
+**Debug Clipboard Detection:**
 ```bash
-# bkmr automatically detects clipboard system
-# Run with debug to see which system is used
-bkmr -d yank <id>
+# bkmr auto-detects Wayland vs X11 via WAYLAND_DISPLAY
+# Use debug logging to see which tool is used:
+RUST_LOG=debug bkmr open <id> 2>&1 | grep -i clipboard
+
+# Expected output examples:
+# "Wayland detected, using wl-copy"
+# "X11 detected, using X11 clipboard tools"
+# "Attempting clipboard copy with xclip"
+# "xclip not found, falling back to xsel"
+# "Successfully copied N bytes to clipboard"
 ```
+
+**Common Errors:**
+| Error Message | Solution |
+|---------------|----------|
+| "wl-copy not found" | Install `wl-clipboard` package |
+| "No X11 clipboard tool found" | Install `xclip` or `xsel` |
+| "xclip failed with status" | Check if X11 display is accessible |
 
 ## Shell Script Issues
 
