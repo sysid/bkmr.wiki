@@ -27,6 +27,15 @@ bkmr add https://docs.python.org/3/ python,docs,reference
 bkmr add https://api.example.com api,reference --title "API Documentation"
 ```
 
+**Custom Browser/Opener:**
+```bash
+# Always open this URL in Firefox
+bkmr add https://developer.mozilla.org mozilla,docs --open-with "firefox"
+
+# Use work browser profile
+bkmr add https://jira.company.com jira,work --open-with "google-chrome --profile-directory=Work"
+```
+
 **Automatic Metadata Extraction:**
 ```bash
 # bkmr automatically fetches title, description from web pages

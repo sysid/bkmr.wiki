@@ -30,6 +30,41 @@ bkmr add "https://api.example.com/daily/{{ current_date | strftime('%Y-%m-%d') }
 - Template interpolation support
 - Support for any URL scheme (http, https, ftp, etc.)
 
+### Custom Openers
+
+Override the default open behavior for individual bookmarks with custom commands.
+
+**Setting a Custom Opener:**
+```bash
+# Add bookmark with custom opener
+bkmr add https://docs.rust-lang.org rust,docs --open-with "firefox"
+
+# Use custom script with path expansion
+bkmr add https://internal.company.com work --open-with "~/bin/work-browser.sh"
+
+# Update existing bookmark with opener
+bkmr update 42 --open-with "chromium --profile-directory=Work"
+
+# Clear custom opener (revert to default)
+bkmr update 42 --open-with ""
+```
+
+**How Custom Openers Work:**
+- The opener command is executed via shell with the URL passed as `$1`
+- Supports path expansion: `~`, `$HOME`, environment variables
+- Only applies to URLs and local files (not `_md_`, `_shell_`, `_snip_`, `_env_`)
+
+**Execution Pattern:**
+```bash
+# When you run: bkmr open 42
+# bkmr executes: sh -c "$opener \"$1\"" -- <url>
+```
+
+**Use Cases:**
+- Open specific sites in alternative browsers
+- Use browser profiles for work/personal separation
+- Pass URLs to custom scripts for processing
+
 ## Code Snippets (`_snip_`)
 
 **Default Action:** Copy to clipboard

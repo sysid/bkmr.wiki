@@ -87,6 +87,8 @@ work-bkmr search project
 | `EDITOR` | Text editor for editing | `vim` | `code -w` |
 | `BKMR_FZF_OPTS` | FZF options | See below | `--height 80%` |
 
+**Note:** Per-bookmark custom openers (set via `--open-with`) override system defaults when opening URLs and local files. See [Content Types - Custom Openers](Content-Types#custom-openers) for details.
+
 ### Environment Variable Examples
 
 Add to your shell profile (`~/.bashrc`, `~/.zshrc`, `~/.bash_profile`):
