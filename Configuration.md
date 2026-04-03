@@ -319,8 +319,9 @@ RUST_LOG=debug bkmr search  # Maximum debugging
 | `--ntags` | `-n` | Exclude any of these | `-n deprecated` |
 | `--Ntags` | `-N` | Exclude all of these | `-N old,archived` |
 | `--limit` | `-l` | Limit results | `-l 10` |
-| `--descending` | `-o` | Sort descending by age | |
-| `--ascending` | `-O` | Sort ascending by age | |
+| `--descending` | `-o` | Sort descending (implies `--sort modified` if no `--sort`) | |
+| `--ascending` | `-O` | Sort ascending (implies `--sort modified` if no `--sort`) | |
+| `--sort` | | Sort field: `id`, `title`, `modified` (default: `id`) | `--sort title` |
 | `--fzf` | | Fuzzy finder interface | |
 | `--json` | | JSON output | |
 | `--np` | | No-print (IDs only) | |

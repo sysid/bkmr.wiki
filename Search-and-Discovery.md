@@ -248,19 +248,33 @@ bkmr search -t python -n deprecated "async await"
 
 ### Sort and Limit
 
-Control result ordering and quantity:
+Control result ordering with `--sort` (field) and `-o`/`-O` (direction):
 
 ```bash
-# Most recent bookmarks
-bkmr search --descending --limit 10
+# Most recently modified (default: descending for modified)
+bkmr search --sort modified --limit 10
+bkmr search -o --limit 10          # backward compatible shorthand
 
 # Oldest bookmarks
-bkmr search --ascending --limit 10
 bkmr search -O --limit 10
 
-# Sort by age with tag filter
-bkmr search -t python -O --limit 20
+# Sort alphabetically by title
+bkmr search --sort title
+
+# Sort by title, reverse alphabetical
+bkmr search --sort title -o
+
+# Sort by ID descending
+bkmr search --sort id -o
+
+# Combine with tag filter
+bkmr search -t python --sort modified -O --limit 20
 ```
+
+The `--sort` flag accepts: `id` (default), `title`, `modified`.
+Without `-o`/`-O`, `id` and `title` default to ascending, `modified` defaults to descending.
+Using `-o`/`-O` without `--sort` implies `--sort modified` for backward compatibility.
+Sorting works consistently across all display modes including `--fzf`.
 
 ### Output Formats
 
