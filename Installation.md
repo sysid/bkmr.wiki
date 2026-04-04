@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - No dependencies required for basic functionality
-- Optional: OpenAI API key for semantic search
+- Semantic search works offline — no API keys needed (model downloaded on first use, ~130MB)
 
 ### Linux Clipboard Dependencies
 

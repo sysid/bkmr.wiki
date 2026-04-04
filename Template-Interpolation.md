@@ -55,10 +55,7 @@ bkmr open <id>           # Env: Sources interpolated variables
 **3. Clipboard Operations**
 
 ```bash
-# Yank always interpolates before copying
-bkmr yank <id>
-
-# FZF CTRL-O also interpolates
+# FZF CTRL-O copies interpolated content to clipboard
 bkmr search --fzf
 # Press CTRL-O to copy interpolated content
 ```

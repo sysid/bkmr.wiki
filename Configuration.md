@@ -43,15 +43,21 @@ db_url = "/Users/username/.config/bkmr/bkmr.db"
 
 # FZF fuzzy finder options
 [fzf_opts]
-height = "70%"
-reverse = true
-show_tags = true
+height = "50%"
+reverse = false
+show_tags = false
 no_url = false
-show_file_info = true  # Show file metadata for imported bookmarks
+show_action = true    # Show action type indicator in FZF results
+show_file_info = true # Show file metadata for imported bookmarks
 
 # Shell script execution options
 [shell_opts]
 interactive = true  # Enable interactive editing before execution
+
+# Embedding model for semantic search (fully local, no API keys)
+[embeddings]
+model = "NomicEmbedTextV15"  # 768 dims, good default
+# Other options: AllMiniLML6V2 (384), BGESmallENV15 (384), BGEM3 (1024)
 
 # Base paths for portable file imports
 [base_paths]
@@ -83,7 +89,7 @@ work-bkmr search project
 |----------|-------------|---------|---------|
 | `BKMR_DB_URL` | Path to SQLite database | `~/.config/bkmr/bkmr.db` | `~/Dropbox/bkmr.db` |
 | `BKMR_SHELL_INTERACTIVE` | Interactive shell editing | `true` | `false` |
-| `OPENAI_API_KEY` | OpenAI API key for semantic search | None | `sk-...` |
+| `FASTEMBED_CACHE_DIR` | Embedding model cache directory | `~/.cache/bkmr/models/` | `~/models/` |
 | `EDITOR` | Text editor for editing | `vim` | `code -w` |
 | `BKMR_FZF_OPTS` | FZF options | See below | `--height 80%` |
 
@@ -100,8 +106,8 @@ export BKMR_DB_URL="$HOME/.local/share/bkmr/bookmarks.db"
 # Editor (VS Code with wait flag)
 export EDITOR="code -w"
 
-# OpenAI API key (for semantic search)
-export OPENAI_API_KEY="sk-your-api-key"
+# Embedding model cache (optional, default: ~/.cache/bkmr/models/)
+export FASTEMBED_CACHE_DIR="$HOME/.cache/bkmr/models/"
 
 # Shell execution (disable interactive mode)
 export BKMR_SHELL_INTERACTIVE="false"
@@ -122,6 +128,7 @@ The fuzzy finder interface can be customized via `BKMR_FZF_OPTS` environment var
 | `reverse` | Display results in reverse order | `false` |
 | `show_tags` | Show tags in results | `false` |
 | `no_url` | Hide URLs in results | `false` |
+| `show_action` | Show action type indicator | `true` |
 | `show_file_info` | Show file metadata for imports | `true` |
 
 ### FZF Configuration Examples
@@ -154,10 +161,11 @@ These shortcuts work in `bkmr search --fzf` mode:
 | Key | Action |
 |-----|--------|
 | `Enter` | Execute default action (open, copy, run script) |
-| `Ctrl-O` | Copy URL/content to clipboard |
+| `Ctrl-O` | Copy URL/content to clipboard (shell scripts: copy `bkmr open` command) |
 | `Ctrl-E` | Edit bookmark (smart editing) |
 | `Ctrl-D` | Delete bookmark |
-| `Ctrl-Y` | Copy to clipboard (alternative) |
+| `Ctrl-A` | Clone bookmark |
+| `Ctrl-P` | Show bookmark details |
 | `Esc` | Quit fuzzy finder |
 
 ### FZF Style Options
@@ -297,9 +305,9 @@ Available for all commands:
 | Option | Short | Description |
 |--------|-------|-------------|
 | `--debug` | `-d` | Enable debug output (use multiple times: `-d -d`) |
-| `--openai` | | Enable OpenAI integration |
 | `--config FILE` | `-c` | Use custom config file |
 | `--generate-config` | | Output default configuration |
+| `--no-color` | | Disable colored output |
 | `--help` | `-h` | Show help |
 | `--version` | `-V` | Show version |
 
@@ -314,10 +322,10 @@ RUST_LOG=debug bkmr search  # Maximum debugging
 
 | Option | Short | Description | Example |
 |--------|-------|-------------|---------|
-| `--tags` | `-t` | All tags must match | `-t python,web` |
-| `--Tags` | `-T` | Any tag must match | `-T python,rust` |
-| `--ntags` | `-n` | Exclude any of these | `-n deprecated` |
-| `--Ntags` | `-N` | Exclude all of these | `-N old,archived` |
+| `--tags` | `-t` | Must have ALL these tags (AND) | `-t python,web` |
+| `--Tags` | `-T` | Exclude if has ALL these tags | `-T old,archived` |
+| `--ntags` | `-n` | Must have ANY of these tags (OR) | `-n python,rust` |
+| `--Ntags` | `-N` | Exclude if has ANY of these tags | `-N deprecated,old` |
 | `--limit` | `-l` | Limit results | `-l 10` |
 | `--descending` | `-o` | Sort descending (implies `--sort modified` if no `--sort`) | |
 | `--ascending` | `-O` | Sort ascending (implies `--sort modified` if no `--sort`) | |

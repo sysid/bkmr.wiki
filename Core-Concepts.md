@@ -4,20 +4,38 @@ Understanding these core concepts will help you use bkmr effectively.
 
 ## Bookmarks
 
-In bkmr, a **bookmark** is any piece of content you want to store and retrieve later:
-- Web URLs
-- Code snippets
-- Shell scripts
-- Markdown documents
-- Environment variables
-- File references
+In bkmr, a **bookmark** is any piece of content you want to store and retrieve later. The term "bookmark" is used broadly — it covers URLs, code snippets, scripts, documents, and more.
 
-Each bookmark has:
-- **URL/Content**: The actual content (can be a URL or text)
-- **Title**: A descriptive name
-- **Description/Comments**: Optional additional context
-- **Tags**: For organization and filtering
-- **System Tags**: Automatic tags that determine behavior (e.g., `_snip_`, `_shell_`)
+### Data Model
+
+```
+┌─────────────────────────────────────────────────────┐
+│                     Bookmark                        │
+├──────────────┬──────────────────────────────────────┤
+│ id           │ Auto-incremented integer             │
+│ URL/Content  │ The payload: a URL, code, script,   │
+│              │ markdown, or env vars                │
+│ Title        │ Human-readable name                  │
+│ Description  │ Optional notes/context               │
+│ Tags         │ User tags + at most one system tag   │
+│ file_path    │ Source file (NULL for regular bkmrs) │
+│ open_with    │ Custom opener command (optional)     │
+│ embeddable   │ Whether to generate embeddings       │
+├──────────────┴──────────────────────────────────────┤
+│ FTS5 index  │  vec_bookmarks (embeddings)           │
+└─────────────────────────────────────────────────────┘
+```
+
+### The Core Workflow
+
+```
+  ADD                    SEARCH                   ACT
+  ───                    ──────                   ───
+  bkmr add ...    →    bkmr search ...    →    bkmr open <id>
+  bkmr import-files     bkmr search --fzf       (action depends on
+                        bkmr sem-search          system tag)
+                        bkmr hsearch
+```
 
 ## Tags
 
@@ -46,6 +64,11 @@ Special tags that determine how bkmr handles content:
 | `_md_` | Markdown document | Render in browser |
 | `_env_` | Environment variables | Print for sourcing |
 | `_imported_` | Imported file content | Copy to clipboard |
+| `_mem_` | Agent memory | Display content to stdout |
+
+**Rules:**
+- A bookmark can have **at most one** system tag. Adding a system tag replaces any existing one.
+- System tags are enforced at the domain level — attempting to set two system tags raises an error.
 
 **Automatic assignment:**
 - Added with `--type snip` → Gets `_snip_` tag
@@ -84,14 +107,30 @@ bkmr add "# Title\n\n## Section" docs,_md_ --title "Documentation"
 
 ## Smart Actions
 
-bkmr automatically selects the appropriate action based on content type (system tag):
+`bkmr open` is a single command that dispatches to the right action based on the system tag:
+
+```
+                        bkmr open <id>
+                              │
+                    ┌─────────┴──────────┐
+                    │  What system tag?   │
+                    └─────────┬──────────┘
+          ┌──────┬──────┬─────┼─────┬──────┬──────┐
+          ▼      ▼      ▼     ▼     ▼      ▼      ▼
+       (none)  _snip_ _shell_ _md_ _env_ _imported_ _mem_
+          │      │      │      │     │      │        │
+          ▼      ▼      ▼      ▼     ▼      ▼        ▼
+        Open   Copy  Edit+   Render Print  Copy    Print
+       browser clipbd Execute browser stdout clipbd stdout
+```
 
 ```bash
 # Same command, different actions:
 bkmr open <url-id>      # Opens in browser
 bkmr open <snippet-id>  # Copies to clipboard
 bkmr open <shell-id>    # Interactive editor + execute
-bkmr open <md-id>       # Renders in browser
+bkmr open <md-id>       # Renders in browser with TOC
+bkmr open <env-id>      # Prints for eval/source
 ```
 
 This context-aware behavior means you don't need different commands for different content types.
@@ -102,11 +141,25 @@ bkmr stores everything in a local SQLite database:
 - Default location: `~/.config/bkmr/bkmr.db`
 - Configurable via `BKMR_DB_URL` environment variable
 - Includes full-text search (FTS5) index
-- Optional: Semantic embeddings for AI-powered search
+- Semantic embeddings for local offline search (via fastembed + sqlite-vec)
 
 ## Search Methods
 
-bkmr provides multiple ways to find content:
+bkmr provides four search engines plus an interactive mode:
+
+```
+┌────────────────────────────────────────────────────────────┐
+│                    Search Methods                          │
+├──────────┬──────────┬────────────┬─────────────────────────┤
+│  search  │sem-search│  hsearch   │  search --fzf           │
+│  (FTS5)  │(vectors) │(FTS+sem)   │  (interactive)          │
+├──────────┼──────────┼────────────┼─────────────────────────┤
+│ Keyword  │ Meaning  │ Both via   │ Any of the above +      │
+│ matching │ matching │ RRF fusion │ fuzzy text filtering    │
+│ Exact,   │ No API   │ Best of    │ Keyboard shortcuts for  │
+│ fast     │ keys     │ both worlds│ open/edit/delete/clone  │
+└──────────┴──────────┴────────────┴─────────────────────────┘
+```
 
 **1. Full-Text Search (FTS)**
 ```bash
@@ -114,10 +167,11 @@ bkmr search "python security"
 bkmr search "containerization"
 ```
 
-**2. Tag Filtering**
+**2. Tag Filtering** (combinable with any search method)
 ```bash
-bkmr search -t python,tutorial       # Must have ALL tags
-bkmr search -T deprecated,old        # Must NOT have these tags
+bkmr search -t python,tutorial       # Must have ALL tags (AND)
+bkmr search -n python,rust           # Must have ANY tag (OR)
+bkmr search -N deprecated,old        # Exclude if has ANY of these tags
 ```
 
 **3. Fuzzy Finding (Interactive)**
@@ -126,10 +180,16 @@ bkmr search --fzf                    # Interactive picker
 bkmr search --fzf -t python          # Pre-filtered fuzzy search
 ```
 
-**4. Semantic Search (AI-powered)**
+**4. Semantic Search (Local, Offline)**
 ```bash
-bkmr --openai sem-search "deploy automation"
-# Finds conceptually similar content
+bkmr sem-search "deploy automation"
+# Finds conceptually similar content — no API keys needed
+```
+
+**5. Hybrid Search (FTS + Semantic combined)**
+```bash
+bkmr hsearch "containerized security"
+# Runs both engines, merges with Reciprocal Rank Fusion
 ```
 
 See [Search and Discovery](Search-and-Discovery) for comprehensive search documentation.

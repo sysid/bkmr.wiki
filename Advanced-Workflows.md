@@ -23,10 +23,10 @@ Tag prefix options allow you to specify a set of tags that will be combined with
 
 | Prefix Option | Combines With | Behavior |
 |---------------|---------------|----------|
-| `--tags-prefix` | `--tags` / `-t` | All tags must match |
-| `--Tags-prefix` | `--Tags` / `-T` | Any tag must match |
-| `--ntags-prefix` | `--ntags` / `-n` | None of these tags must match |
-| `--Ntags-prefix` | `--Ntags` / `-N` | None of these tags may match |
+| `--tags-prefix` | `--tags` / `-t` | Must have ALL (AND) |
+| `--Tags-prefix` | `--Tags` / `-T` | Exclude if has ALL |
+| `--ntags-prefix` | `--ntags` / `-n` | Must have ANY (OR) |
+| `--Ntags-prefix` | `--Ntags` / `-N` | Exclude if has ANY |
 
 ### Why Tag Prefixes Are Powerful
 
@@ -182,145 +182,19 @@ deploy-app() {
 # Usage: deploy-app production false
 ```
 
-## Shell Function Stubs - Direct Script Access
+## Shell Function Stubs
 
-**⚠️ IMPORTANT**: The correct command is `bkmr search --shell-stubs` (NOT `bkmr create-shell-stubs`)
+Shell function stubs turn bookmarked scripts into callable shell functions. For complete documentation (integration strategies, naming conventions, troubleshooting), see **[Shell Scripts — Shell Function Stubs](Shell-Scripts#shell-function-stubs)**.
 
-Shell function stubs transform your bookmarked shell scripts into callable shell functions, enabling natural command-line execution with full argument support.
-
-### Basic Shell Stubs Generation
+Quick example:
 
 ```bash
-# View all shell function stubs that would be created
-bkmr search --shell-stubs
-
-# Example output:
-# backup-database() { bkmr open --no-edit 123 -- "$@"; }
-# export -f backup-database
-# deploy-app() { bkmr open --no-edit 124 -- "$@"; }
-# export -f deploy-app
-# monitoring-setup() { bkmr open --no-edit 125 -- "$@"; }
-# export -f monitoring-setup
-```
-
-### Integration Strategies
-
-#### Method 1: Dynamic Loading (Recommended for Development)
-
-```bash
-# Source directly into current shell - always fresh
+# Load all shell script bookmarks as shell functions
 source <(bkmr search --shell-stubs)
 
-# Add to your shell profile for automatic loading
-echo 'source <(bkmr search --shell-stubs)' >> ~/.bashrc
-echo 'source <(bkmr search --shell-stubs)' >> ~/.zshrc
-```
-
-**Benefits:**
-- Always reflects current bookmarks
-- Automatically includes new shell script bookmarks
-- No maintenance required
-
-**Considerations:**
-- Small startup delay (typically <100ms)
-- Requires bkmr to be available in PATH
-
-#### Method 2: Static Caching (Recommended for Production)
-
-```bash
-# Generate static functions file
-bkmr search --shell-stubs > ~/.config/bkmr/shell-functions.sh
-
-# Source the cached file in your profile
-echo 'source ~/.config/bkmr/shell-functions.sh' >> ~/.bashrc
-
-# Update when you add new shell script bookmarks
-alias update-shell-stubs='bkmr search --shell-stubs > ~/.config/bkmr/shell-functions.sh'
-```
-
-**Benefits:**
-- Faster shell startup
-- Works without bkmr in PATH
-- Explicit control over updates
-
-**Considerations:**
-- Manual refresh needed when bookmarks change
-- Potential for stale functions
-
-### Advanced Usage Patterns
-
-#### Selective Function Loading
-
-```bash
-# Create functions only for specific tags
-source <(bkmr search --tags _shell_,development --shell-stubs)
-
-# Load only production scripts
-source <(bkmr search --tags _shell_,production --shell-stubs)
-
-# Load scripts for specific project
-source <(bkmr search --tags _shell_,project-myapp --shell-stubs)
-```
-
-#### Function Namespace Management
-
-```bash
-# Prefix all functions to avoid conflicts
-bkmr search --shell-stubs | sed 's/^/bkmr_/' > ~/.config/bkmr/namespaced-functions.sh
-
-# Creates: bkmr_backup-database(), bkmr_deploy-app(), etc.
-source ~/.config/bkmr/namespaced-functions.sh
-```
-
-#### Project-Specific Workflows
-
-```bash
-# Create project-specific shell stub files
-project-stubs() {
-    local project="$1"
-    bkmr search --tags _shell_,"$project" --shell-stubs > ".${project}-stubs.sh"
-    echo "Created .${project}-stubs.sh - source it with: source .${project}-stubs.sh"
-}
-
-# Usage
-project-stubs myapp
-source .myapp-stubs.sh
-
-# Now use project-specific commands
-myapp-deploy staging
-myapp-backup production
-```
-
-### Real-World Workflow Examples
-
-**DevOps Toolkit:**
-```bash
-# Add to ~/.bashrc or ~/.zshrc
-source <(bkmr search --shell-stubs)
-
-# Now your bookmarked scripts become part of your shell environment:
+# Now use them directly with arguments
 backup-database production --incremental
-deploy-microservice user-auth staging --canary-percentage 10
-scale-cluster monitoring --nodes 5
-update-certificates *.example.com --dry-run
-
-# All with full argument support and tab completion (if configured)
-```
-
-**Chained Workflow Using Function Stubs:**
-```bash
-# Create deployment workflow using multiple script stubs
-deploy-full() {
-    local env="${1:-staging}"
-
-    echo "Running full deployment to $env..."
-    backup-database "$env"
-    run-tests "$env"
-    deploy-application "$env"
-    verify-deployment "$env"
-}
-
-# All functions are generated from bookmarked shell scripts
+deploy-app staging --dry-run
 ```
 
 ## FTS Column Filtering
@@ -507,11 +381,11 @@ stack-search aws lambda       # AWS Lambda resources
 ### Complex Tag Combinations
 
 ```bash
-# Find Python or Rust snippets NOT tagged as beginner
-bkmr search --tags-prefix _snip_ -T python,rust -n beginner
+# Find Python or Rust snippets, exclude anything tagged beginner
+bkmr search --tags-prefix _snip_ -n python,rust -N beginner
 
-# Find shell scripts for production but not deprecated
-bkmr search --tags _shell_,production -n deprecated
+# Find shell scripts for production, exclude deprecated
+bkmr search --tags _shell_,production -N deprecated
 
 # Find documentation that needs review
 bkmr search --tags _md_,needs-review --descending --limit 10

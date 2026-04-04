@@ -12,6 +12,7 @@ bkmr handles different content types with intelligent, context-aware actions. Th
 | Markdown | `_md_` | Render in browser with TOC | Documentation, notes |
 | Environment Variables | `_env_` | Print for sourcing | Environment setup |
 | Text Documents | `_imported_` | Copy to clipboard | Plain text content |
+| Agent Memory | `_mem_` | Display content to stdout | AI agent memory bookmarks |
 
 ## URLs and Web Resources
 
@@ -252,7 +253,7 @@ bkmr add "~/notes/meeting-notes.txt" meetings --type text
 - Automatic file content loading
 - Path resolution with environment variables
 - Template interpolation in file content (except for markdown files)
-- Embedding updates when files change (for `--openai` enabled bookmarks)
+- Embedding updates when files change (for embeddable bookmarks)
 
 ## Template Interpolation
 

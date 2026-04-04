@@ -197,9 +197,9 @@ bkmr show <id>
 2. **Check tag filter syntax:**
 ```bash
 # Correct syntax
-bkmr search -t python,async      # AND (both tags required)
-bkmr search -T python,rust        # OR (any tag)
-bkmr search -n deprecated         # NOT (exclude tag)
+bkmr search -t python,async      # AND (must have both tags)
+bkmr search -n python,rust        # OR (must have any of these)
+bkmr search -N deprecated         # Exclude if has ANY of these
 
 # Common mistakes
 bkmr search --tags python async   # Wrong: space-separated
@@ -925,8 +925,11 @@ bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME
 # Mark bookmarks as embeddable
 bkmr set-embeddable <id> --enable
 
-# Backfill embeddings
-bkmr --openai backfill
+# Backfill embeddings (local, no API keys needed)
+bkmr backfill
+
+# Force regenerate all embeddings (e.g., after model change)
+bkmr backfill --force
 ```
 
 ### Backup Best Practices

@@ -4,12 +4,13 @@ bkmr provides multiple powerful search methods to help you quickly find the cont
 
 ## Search Methods Overview
 
-bkmr supports four complementary search approaches:
+bkmr supports five complementary search approaches:
 
 1. **Full-Text Search (FTS)** - SQLite FTS5-powered search across all content
 2. **Tag-Based Filtering** - Precise filtering using tags
 3. **Interactive Fuzzy Search** - Visual interface with fzf
-4. **Semantic Search** - AI-powered conceptual search
+4. **Semantic Search** - Local offline conceptual search using fastembed
+5. **Hybrid Search** - Combined FTS + semantic search with RRF fusion
 
 ## Full-Text Search (FTS)
 
@@ -87,12 +88,23 @@ Tags provide precise filtering capabilities with multiple modes.
 
 ### Tag Filter Options
 
+The four tag filters use two dimensions: **match scope** (ALL vs ANY) and **polarity** (include vs exclude):
+
+```
+                    Include (+)              Exclude (-)
+                ┌─────────────────────┬─────────────────────────┐
+  ALL (AND)     │ -t  must have ALL   │ -T  exclude if has ALL  │
+                ├─────────────────────┼─────────────────────────┤
+  ANY (OR)      │ -n  must have ANY   │ -N  exclude if has ANY  │
+                └─────────────────────┴─────────────────────────┘
+```
+
 | Option | Description | Example |
 |--------|-------------|---------|
-| `--tags` / `-t` | Must have ALL these tags | `-t python,security` |
-| `--Tags` / `-T` | Must have ANY of these tags | `-T python,rust` |
-| `--ntags` / `-n` | Must NOT have any of these tags | `-n deprecated,old` |
-| `--Ntags` / `-N` | Must NOT have all of these tags | `-N beginner,tutorial` |
+| `--tags` / `-t` | Must have **ALL** these tags (AND) | `-t python,security` → has both |
+| `--Tags` / `-T` | Exclude if bookmark has **ALL** these tags | `-T old,deprecated` → exclude items tagged with both old AND deprecated |
+| `--ntags` / `-n` | Must have **ANY** of these tags (OR) | `-n python,rust` → has python OR rust |
+| `--Ntags` / `-N` | Exclude if bookmark has **ANY** of these tags | `-N old,deprecated` → exclude items tagged old OR deprecated |
 
 ### Tag Filtering Examples
 
@@ -100,20 +112,20 @@ Tags provide precise filtering capabilities with multiple modes.
 # Find bookmarks with both python AND security tags
 bkmr search -t python,security "authentication"
 
-# Find bookmarks with python OR rust
-bkmr search -T python,rust
+# Find bookmarks with python OR rust (any of these)
+bkmr search -n python,rust
 
-# Find bookmarks WITHOUT deprecated or old tags
-bkmr search -n deprecated,old
+# Exclude bookmarks that have ANY of these tags
+bkmr search -N deprecated,old
 
-# Combine: python OR rust, but NOT beginner
-bkmr search -T python,rust -n beginner
+# Combine: must have python, exclude anything tagged beginner
+bkmr search -t python -N beginner "decorator"
 
 # Match exact tag list
 bkmr search -e tag1,tag2
 
-# Search by any tag and sort by age
-bkmr search -T python,javascript -O
+# Search by any tag and sort by age ascending
+bkmr search -n python,javascript -O
 ```
 
 ### System Tag Filtering
@@ -130,8 +142,8 @@ bkmr search -t _shell_ "deployment"
 # Find only markdown documents
 bkmr search -t _md_ "api documentation"
 
-# Find snippets or markdown, but not shell scripts
-bkmr search -T _snip_,_md_ -n _shell_
+# Find snippets or markdown (any of these types), exclude shell scripts
+bkmr search -n _snip_,_md_ -N _shell_
 ```
 
 ### Tag Prefix Filtering (Advanced)
@@ -147,10 +159,10 @@ bkmr search --Ntags-prefix _imported_ -t docker
 ```
 
 **Available prefix options:**
-- `--tags-prefix`: Combined with `--tags` (all must match)
-- `--ntags-prefix`: Combined with `--ntags` (any may match)
-- `--Tags-prefix`: Combined with `--Tags` (none must match)
-- `--Ntags-prefix`: Combined with `--Ntags` (none may match)
+- `--tags-prefix`: Combined with `--tags` / `-t` (all must match)
+- `--ntags-prefix`: Combined with `--ntags` / `-n` (any may match)
+- `--Tags-prefix`: Combined with `--Tags` / `-T` (exclude if all match)
+- `--Ntags-prefix`: Combined with `--Ntags` / `-N` (exclude if any match)
 
 ## Interactive Fuzzy Search (FZF)
 
@@ -176,10 +188,11 @@ When in FZF mode:
 | Key | Action |
 |-----|--------|
 | **Enter** | Execute default action (open URL, copy snippet, run script, etc.) |
-| **Ctrl-O** | Copy URL/content to clipboard (context-aware) |
+| **Ctrl-O** | Copy URL/content to clipboard (shell scripts: copy `bkmr open --no-edit <id> --` command) |
 | **Ctrl-E** | Edit bookmark |
 | **Ctrl-D** | Delete bookmark |
-| **Ctrl-Y** | Copy to clipboard (alternative) |
+| **Ctrl-A** | Clone bookmark |
+| **Ctrl-P** | Show bookmark details |
 
 ### FZF Styles
 
@@ -217,17 +230,131 @@ export BKMR_FZF_OPTS="--height=80% --preview='echo {}' --preview-window=right:50
 
 ## Semantic Search
 
-AI-powered search using OpenAI embeddings to find conceptually similar content.
+Local offline search using fastembed to find conceptually similar content. No API keys needed.
 
 ```bash
-# Semantic search (requires OPENAI_API_KEY)
-bkmr --openai sem-search "containerized application security"
+# Semantic search (fully local, no API keys)
+bkmr sem-search "containerized application security"
 
 # Limit results
-bkmr --openai sem-search "deploy automation" --limit 5
+bkmr sem-search "deploy automation" --limit 5
 ```
 
 **See [Semantic Search](Semantic-Search) for complete documentation.**
+
+## Hybrid Search
+
+Hybrid search (`hsearch`) combines FTS and semantic search into a single query, using **Reciprocal Rank Fusion (RRF)** to merge results from both engines. This gives you the precision of keyword matching and the recall of conceptual similarity in one command.
+
+### Basic Usage
+
+```bash
+# Hybrid search (default: both FTS + semantic)
+bkmr hsearch "containerized application security"
+
+# Limit results
+bkmr hsearch "deploy automation" --limit 5
+
+# JSON output (includes rrf_score)
+bkmr hsearch "docker networking" --json
+
+# Non-interactive mode
+bkmr hsearch "error handling patterns" --np
+```
+
+### Search Modes
+
+```bash
+# Hybrid mode (default): FTS + semantic, fused with RRF
+bkmr hsearch "kubernetes configuration"
+
+# Exact mode: FTS only, skip semantic search
+bkmr hsearch "kubernetes configuration" --mode exact
+```
+
+### Tag Filtering
+
+`hsearch` supports the same tag filters as `search`:
+
+```bash
+# All-of tag filter (must have both)
+bkmr hsearch -t python,security "authentication"
+
+# Exclude if has ALL these tags
+bkmr hsearch -T deprecated,archived "microservices"
+
+# Any-of tag filter (must have at least one)
+bkmr hsearch -n python,rust "web framework"
+
+# Exclude if has ANY of these tags
+bkmr hsearch -N deprecated,old "deployment script"
+
+# Exact tag match
+bkmr hsearch -e python,flask "web framework"
+```
+
+Tag filters are applied as a **pre-filter** before both search engines run, so both FTS and semantic results are scoped to the matching bookmarks.
+
+### How RRF Fusion Works
+
+The same query string is sent to both search engines independently:
+
+```
+Query: "containerized application security"
+         │
+         ├──► FTS5 engine ──► ranked list by FTS relevance
+         │
+         └──► Semantic engine ──► ranked list by vector similarity
+                    │
+                    ▼
+            RRF Fusion: score(doc) = Σ 1/(k + rank + 1)
+                    │
+                    ▼
+            Merged results sorted by combined score
+```
+
+- Documents appearing in **both** result lists get boosted scores
+- Documents appearing in **only one** list still appear, ranked by their single-engine score
+- The constant `k=60` dampens the effect of rank position, preventing top-ranked results from dominating
+
+### FTS5 Syntax in Hybrid Search
+
+The query is passed verbatim to both engines. **FTS5 syntax works fully for the FTS side** — boolean operators, phrase matching, column filters, and prefix search all apply:
+
+```bash
+# Boolean operators work for FTS ranking
+bkmr hsearch "docker AND security"
+
+# Phrase matching
+bkmr hsearch '"single-page application"'
+
+# Prefix search
+bkmr hsearch "deploy*"
+```
+
+**Important:** The semantic engine receives the same raw query string and simply embeds it as plain text. FTS5 operators like `AND`, `OR`, `NOT` are treated as ordinary words by the embedding model — they don't affect semantic search behavior. This is by design: RRF fusion is tolerant of one engine returning weaker results. When FTS5 syntax produces precise keyword matches, those results dominate the fusion. When the semantic engine returns less relevant results (because the query contains structural operators), those results rank low and contribute little to the final score.
+
+### When to Use Which Search
+
+| Command | Best For |
+|---------|----------|
+| `search` | Precise keyword/phrase matching, FTS5 power syntax, column-specific queries |
+| `sem-search` | Finding conceptually related content when you don't know the exact words |
+| `hsearch` | General-purpose queries where you want both keyword precision and conceptual recall |
+| `hsearch --mode exact` | Same as `hsearch` but skipping semantic search (FTS-only with RRF output format) |
+
+### Output Formats
+
+```bash
+# Interactive (default): colored output with prompt to open results
+bkmr hsearch "docker networking"
+
+# JSON: structured output with rrf_score for scripting
+bkmr hsearch "docker networking" --json
+
+# Piped: tab-delimited (id, title, url, rrf_score)
+bkmr hsearch "docker networking" | head -5
+```
 
 ## Advanced Search Techniques
 
@@ -399,5 +526,5 @@ bkmr search "docker"
 - **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
 - **[Basic Usage](Basic-Usage)** - Common search commands
 - **[Advanced Workflows](Advanced-Workflows)** - Power user search patterns
-- **[Semantic Search](Semantic-Search)** - AI-powered search
+- **[Semantic Search](Semantic-Search)** - Local offline semantic search and hybrid search details
 - **[Configuration](Configuration)** - FZF and search configuration

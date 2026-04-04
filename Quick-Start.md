@@ -91,10 +91,12 @@ bkmr open <id>
 bkmr search --fzf
 
 # Keyboard shortcuts in fzf:
-# - Enter: Open/execute bookmark
-# - Ctrl-O: Copy URL to clipboard
-# - Ctrl-E: Edit bookmark
-# - Ctrl-D: Delete bookmark
+# Enter:  Open/execute bookmark
+# Ctrl-O: Copy URL/content to clipboard
+# Ctrl-E: Edit bookmark
+# Ctrl-D: Delete bookmark
+# Ctrl-A: Clone bookmark
+# Ctrl-P: Show details
 ```
 
 ## Next Steps

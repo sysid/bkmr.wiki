@@ -185,17 +185,17 @@ bkmr search "single-page application"
 
 **Filter by Tags:**
 ```bash
-# All tags must match (AND)
+# Must have ALL tags (AND)
 bkmr search -t python,async "async"
 
-# Any tag must match (OR)
-bkmr search -T python,rust,go
+# Must have ANY tag (OR)
+bkmr search -n python,rust,go
 
-# Exclude tags
-bkmr search -n deprecated,old
+# Exclude if has ANY of these tags
+bkmr search -N deprecated,old
 
-# Combine filters
-bkmr search -t python -n beginner "decorator"
+# Combine: must have python, exclude anything tagged beginner
+bkmr search -t python -N beginner "decorator"
 ```
 
 ### System Tag Filtering
@@ -245,7 +245,8 @@ bkmr search --fzf -t _shell_
 | **Ctrl-O** | Copy URL/content to clipboard |
 | **Ctrl-E** | Edit bookmark |
 | **Ctrl-D** | Delete bookmark |
-| **Ctrl-Y** | Copy to clipboard (alternative) |
+| **Ctrl-A** | Clone bookmark |
+| **Ctrl-P** | Show bookmark details |
 | **Esc** | Quit fuzzy finder |
 
 ### Advanced Search
@@ -318,22 +319,11 @@ bkmr search --fzf "python"  # Select with Enter
 
 **Copy to Clipboard:**
 ```bash
-# Open snippet by ID (copies to clipboard)
+# Open snippet by ID (copies to clipboard automatically for _snip_ type)
 bkmr open 87
-
-# Or use yank command explicitly
-bkmr yank 87
 
 # Search and copy
 bkmr search --fzf -t _snip_,python  # Select and press Enter to copy
-```
-
-**Verify Clipboard:**
-```bash
-# After copying snippet
-pbpaste    # macOS
-xclip -o   # Linux with X11
-wl-paste   # Linux with Wayland
 ```
 
 ### Shell Scripts
@@ -439,19 +429,24 @@ bkmr edit 123 --force-db
 
 ### Update Command
 
-**Update Fields:**
-```bash
-# Update title
-bkmr update --title "New Title" 42
+The `update` command manages tags and custom openers. To edit title, URL, or description, use `bkmr edit`.
 
+**Update Tags:**
+```bash
 # Add tags
 bkmr update -t newtag 42
 
 # Remove tags
 bkmr update -n oldtag 42
 
-# Update description
-bkmr update --description "New description" 42
+# Overwrite entire taglist
+bkmr update -f -t python,web 42
+
+# Set custom opener for a URL bookmark
+bkmr update --open-with "firefox" 42
+
+# Clear custom opener (revert to default)
+bkmr update --open-with "" 42
 
 # Bulk update: add tag to multiple bookmarks
 bkmr update -t production $(bkmr search -t deploy,app --np)
@@ -495,13 +490,13 @@ done
 
 **Delete Bookmarks:**
 ```bash
-# Delete by ID
+# Delete by ID (immediate, no confirmation prompt)
 bkmr delete 42
 
-# Delete with confirmation
-bkmr delete 42  # Prompts: "Delete bookmark 42? (y/N)"
+# Delete multiple IDs
+bkmr delete 42,43,44
 
-# Bulk delete (use with caution)
+# Bulk delete (use with caution — no undo!)
 bkmr delete $(bkmr search -t deprecated --np)
 ```
 
@@ -620,7 +615,7 @@ bkmr add 'Host: {{ "hostname" | shell }}' system,_snip_ --title "Hostname"
 **Automatic (No Flags):**
 - ✅ FZF mode: `bkmr search --fzf`
 - ✅ Open action: `bkmr open <id>`
-- ✅ Yank action: `bkmr yank <id>`
+- ✅ FZF CTRL-O: copy to clipboard
 
 **Manual (Flag Required):**
 - Search results: `bkmr search --interpolate "backup"`
@@ -835,6 +830,66 @@ bkmr search --ascending --limit 20
 
 # Remove deprecated entries
 bkmr delete $(bkmr search -t deprecated --np)
+```
+
+## Additional Commands
+
+### Show Bookmark Details
+
+```bash
+# Show one or more bookmarks by ID
+bkmr show 42
+bkmr show 42,43,44
+
+# JSON output for scripting
+bkmr show --json 42
+```
+
+### Clone a Bookmark
+
+```bash
+# Create a copy of an existing bookmark
+bkmr add --clone 42
+# Opens editor with the cloned bookmark's data pre-filled
+```
+
+### View Program Info
+
+```bash
+# Show configuration, database path, embedding status
+bkmr info
+
+# Show database schema
+bkmr info --schema
+```
+
+### Open Random Bookmarks
+
+```bash
+# Open 1 random URL bookmark (surprise discovery)
+bkmr surprise
+
+# Open 3 random URLs
+bkmr surprise -n 3
+```
+
+### Load Bookmarks from JSON
+
+```bash
+# Import bookmarks from a JSON array file
+bkmr load-json bookmarks.json
+
+# Preview without importing
+bkmr load-json bookmarks.json --dry-run
+```
+
+### Generate Shell Completions
+
+```bash
+# Generate completions for your shell
+bkmr completion bash   > /etc/bash_completion.d/bkmr
+bkmr completion zsh    > ~/.zfunc/_bkmr
+bkmr completion fish   > ~/.config/fish/completions/bkmr.fish
 ```
 
 ## Related Pages

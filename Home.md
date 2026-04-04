@@ -20,7 +20,7 @@ New to bkmr? Start here:
 
 ### Search & Discovery
 - **[Search and Discovery](Search-and-Discovery)** - Full-text search, tags, fuzzy finding
-- **[Semantic Search](Semantic-Search)** - AI-powered search with OpenAI embeddings
+- **[Semantic Search](Semantic-Search)** - Local offline semantic search with fastembed
 
 ### Shell Integration
 - **[Shell Scripts](Shell-Scripts)** - Execute scripts with arguments and create shell stubs
@@ -43,11 +43,20 @@ New to bkmr? Start here:
 | Command | Description |
 |---------|-------------|
 | `bkmr add <url> <tags>` | Add a bookmark |
-| `bkmr search <query>` | Search bookmarks |
+| `bkmr search <query>` | Full-text search |
 | `bkmr search --fzf` | Interactive fuzzy search |
+| `bkmr hsearch <query>` | Hybrid search (FTS + semantic with RRF) |
+| `bkmr sem-search <query>` | Semantic search (local, offline) |
 | `bkmr open <id>` | Open/execute bookmark |
 | `bkmr edit <id>` | Edit bookmark (smart editing) |
+| `bkmr update <id>` | Update tags or custom opener |
+| `bkmr show <id>` | Show bookmark details |
+| `bkmr delete <id>` | Delete bookmark |
 | `bkmr tags` | List all tags |
+| `bkmr import-files <path>` | Import files with frontmatter |
+| `bkmr info` | Show config and embedding status |
+| `bkmr lsp` | Start LSP server for editor integration |
+| `bkmr completion <shell>` | Generate shell completions |
 
 For complete command reference, see [Basic Usage](Basic-Usage).
 

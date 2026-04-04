@@ -5,12 +5,28 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="74f69290-9484-4ab5-b016-5d1869f60d1a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/Advanced-Workflows.md" beforeDir="false" afterPath="$PROJECT_DIR$/Advanced-Workflows.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Basic-Usage.md" beforeDir="false" afterPath="$PROJECT_DIR$/Basic-Usage.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Bookmark-Management.md" beforeDir="false" afterPath="$PROJECT_DIR$/Bookmark-Management.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Configuration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Configuration.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Content-Types.md" beforeDir="false" afterPath="$PROJECT_DIR$/Content-Types.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core-Concepts.md" beforeDir="false" afterPath="$PROJECT_DIR$/Core-Concepts.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Editor-Integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Editor-Integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Home.md" beforeDir="false" afterPath="$PROJECT_DIR$/Home.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Quick-Start.md" beforeDir="false" afterPath="$PROJECT_DIR$/Quick-Start.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Search-and-Discovery.md" beforeDir="false" afterPath="$PROJECT_DIR$/Search-and-Discovery.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Template-Interpolation.md" beforeDir="false" afterPath="$PROJECT_DIR$/Template-Interpolation.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Troubleshooting.md" beforeDir="false" afterPath="$PROJECT_DIR$/Troubleshooting.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_/Users/Q187392/dev/s/public/bkmr.wiki" value="2crwbYWCjKAcUE1kE0kgodaywTd" />
+    </persistenceIdMap>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -38,7 +54,11 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.rust.reset.selective.auto.import": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "git-widget-placeholder": "master",
+    "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "/Users/Q187392/dev/s/public/bkmr.wiki/images",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -46,6 +66,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "org.rust.first.attach.projects.stats": "true",
+    "to.speed.mode.migration.done": "true",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -78,10 +99,19 @@
       <workItem from="1710694169340" duration="3514000" />
       <workItem from="1711969935863" duration="605000" />
       <workItem from="1760266953568" duration="2789000" />
+      <workItem from="1775395093646" duration="401000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
   </component>
 </project>

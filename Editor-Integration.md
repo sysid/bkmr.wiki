@@ -566,7 +566,7 @@ echo '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' | bkmr lsp
 **Verify bkmr version:**
 ```bash
 bkmr --version
-# Requires 4.31.0 or later for full LSP support
+# LSP support available since v4.31.0 (current: v7.x)
 ```
 
 **Check editor LSP client:**

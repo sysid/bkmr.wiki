@@ -6,8 +6,9 @@ This guide covers development setup, testing, contributing, and the technical ar
 
 bkmr is built with:
 - **Language**: Rust 2021 edition
-- **Database**: SQLite with Diesel ORM
-- **Search**: FTS5 full-text search
+- **Database**: SQLite with Diesel ORM + rusqlite (for sqlite-vec)
+- **Search**: FTS5 full-text search + sqlite-vec vector similarity search
+- **Embeddings**: fastembed (ONNX Runtime, local, offline)
 - **CLI Framework**: Clap v4
 - **LSP**: tower-lsp with async tokio runtime
 - **Testing**: Cargo test with shared database strategy
@@ -110,8 +111,9 @@ bkmr follows **Clean Architecture** principles:
    - Business workflow coordination
 
 3. **Infrastructure** (`src/infrastructure/`) - External systems
-   - SQLite repository implementations
-   - OpenAI embeddings integration
+   - SQLite repository implementations (Diesel + rusqlite for sqlite-vec)
+   - Local embeddings via fastembed (ONNX Runtime)
+   - sqlite-vec virtual table for vector storage and similarity search
    - HTTP client for metadata fetching
    - Clipboard operations
 
