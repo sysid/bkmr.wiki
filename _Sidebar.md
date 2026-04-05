@@ -131,6 +131,21 @@
 </details>
 
 <details open>
+<summary><b>Agent & Automation</b></summary>
+
+- <details open><summary><a href="Agent-Integration">Agent Integration</a></summary>
+
+  - [CLI as API](Agent-Integration#cli-as-api)
+  - [Programmatic Output Flags](Agent-Integration#programmatic-output-flags)
+  - [Agent Memory (_mem_)](Agent-Integration#agent-memory-with-_mem_)
+  - [Bulk Import](Agent-Integration#bulk-import)
+  - [Integration Patterns](Agent-Integration#integration-patterns)
+  - [JSON Schema Reference](Agent-Integration#json-schema-reference)
+  </details>
+
+</details>
+
+<details open>
 <summary><b>Reference</b></summary>
 
 - <details open><summary><a href="Configuration">Configuration</a></summary>

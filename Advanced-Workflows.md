@@ -619,6 +619,25 @@ bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --update --dry-run
 bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --delete-missing
 ```
 
+## Agent Memory Workflows
+
+bkmr can serve as persistent memory for AI agents across sessions using the `_mem_` system tag:
+
+```bash
+# Store a memory (no browser, no metadata fetch)
+bkmr add "Production uses PostgreSQL 15 on port 5433" \
+  fact,infrastructure,database \
+  --title "Production database config" -t mem --no-web
+
+# Query memories (hybrid search for natural language)
+bkmr hsearch "database configuration" -t _mem_ --json --np
+
+# Filter to specific memory types
+bkmr search -t _mem_ -n gotcha --json --np
+```
+
+For complete agent integration patterns including memory taxonomy, deduplication, session workflows, bulk import, and JSON schema reference, see **[Agent Integration](Agent-Integration)**.
+
 ## Integration with Other Tools
 
 ### JSON Output Processing

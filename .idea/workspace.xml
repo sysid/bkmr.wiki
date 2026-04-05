@@ -5,18 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="74f69290-9484-4ab5-b016-5d1869f60d1a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/Advanced-Workflows.md" beforeDir="false" afterPath="$PROJECT_DIR$/Advanced-Workflows.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Agent-Integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Agent-Integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Basic-Usage.md" beforeDir="false" afterPath="$PROJECT_DIR$/Basic-Usage.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Bookmark-Management.md" beforeDir="false" afterPath="$PROJECT_DIR$/Bookmark-Management.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Configuration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Configuration.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Content-Types.md" beforeDir="false" afterPath="$PROJECT_DIR$/Content-Types.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core-Concepts.md" beforeDir="false" afterPath="$PROJECT_DIR$/Core-Concepts.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Editor-Integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Editor-Integration.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Home.md" beforeDir="false" afterPath="$PROJECT_DIR$/Home.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Quick-Start.md" beforeDir="false" afterPath="$PROJECT_DIR$/Quick-Start.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Search-and-Discovery.md" beforeDir="false" afterPath="$PROJECT_DIR$/Search-and-Discovery.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Template-Interpolation.md" beforeDir="false" afterPath="$PROJECT_DIR$/Template-Interpolation.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Troubleshooting.md" beforeDir="false" afterPath="$PROJECT_DIR$/Troubleshooting.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -99,7 +90,7 @@
       <workItem from="1710694169340" duration="3514000" />
       <workItem from="1711969935863" duration="605000" />
       <workItem from="1760266953568" duration="2789000" />
-      <workItem from="1775395093646" duration="401000" />
+      <workItem from="1775395093646" duration="2128000" />
     </task>
     <servers />
   </component>

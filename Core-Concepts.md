@@ -73,7 +73,10 @@ Special tags that determine how bkmr handles content:
 **Automatic assignment:**
 - Added with `--type snip` → Gets `_snip_` tag
 - Added with `--type shell` → Gets `_shell_` tag
+- Added with `-t mem` → Gets `_mem_` tag
 - Imported `.md` files → Get `_md_` tag
+
+**Agent Memory (`_mem_`)**: Bookmarks tagged `_mem_` print their content to stdout when opened — no browser, no clipboard. Combined with `--json` and `--np` flags, this creates a complete read/write memory interface for AI agents. See [Agent Integration](Agent-Integration) for patterns.
 
 ## Content Types
 
@@ -193,6 +196,8 @@ bkmr hsearch "containerized security"
 ```
 
 See [Search and Discovery](Search-and-Discovery) for comprehensive search documentation.
+
+> **Programmatic access**: All search commands support `--json` for structured output and `--np` for non-interactive operation. For AI agent integration patterns, see [Agent Integration](Agent-Integration).
 
 ## File Integration
 

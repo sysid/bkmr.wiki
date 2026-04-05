@@ -418,6 +418,8 @@ bkmr search --json "python" | jq '.[] | {title, url}'
 bkmr search -t python --np
 ```
 
+> **Agent integration**: `--json` and `--np` are the primary interface for programmatic consumers. For AI agents, `hsearch --json --np` is the recommended command — it combines keyword precision with semantic recall in a single query. See [Agent Integration](Agent-Integration) for complete patterns.
+
 ### Shell Function Examples
 
 Create reusable search functions:

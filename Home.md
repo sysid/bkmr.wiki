@@ -28,6 +28,9 @@ New to bkmr? Start here:
 ### Editor Integration
 - **[Editor Integration](Editor-Integration)** - LSP server, Neovim plugin, IntelliJ plugin
 
+### Agent & Programmatic Integration
+- **[Agent Integration](Agent-Integration)** - AI agent memory, JSON output, bulk import, integration patterns
+
 ## Configuration & Customization
 
 - **[Configuration](Configuration)** - Settings, environment variables, and customization options
@@ -55,6 +58,7 @@ New to bkmr? Start here:
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config and embedding status |
+| `bkmr load-json <file>` | Import bookmarks from JSON array |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |
 

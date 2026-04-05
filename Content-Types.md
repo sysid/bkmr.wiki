@@ -234,6 +234,31 @@ bkmr import-files ~/documents/notes.txt
 bkmr add "Important phone numbers:\nSupport: 555-0123\nEmergency: 911" contacts --type text
 ```
 
+## Agent Memory (`_mem_`)
+
+**Default Action:** Display content to stdout
+
+The `_mem_` content type is designed for AI agent workflows. Unlike other types that open browsers or copy to clipboard, `_mem_` bookmarks output their content directly to stdout — making them readable by automated processes with no side effects.
+
+```bash
+# Store an agent memory
+bkmr add "The auth service uses JWT with 24h expiry" fact,auth \
+  --title "Auth token config" -t mem --no-web
+
+# Query memories (hybrid search for natural language)
+bkmr hsearch "authentication" -t _mem_ --json --np
+
+# Open prints to stdout (no browser, no clipboard)
+bkmr open <id>
+```
+
+**Use cases:**
+- AI agent persistent memory across sessions
+- Cross-session knowledge that survives agent restarts
+- Machine-readable notes with no UI side effects
+
+For comprehensive patterns including memory taxonomy, deduplication, and session workflows, see **[Agent Integration](Agent-Integration)**.
+
 ## File References
 
 Any content type can reference local files instead of containing inline content:

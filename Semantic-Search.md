@@ -69,24 +69,35 @@ When using semantic search without the `--np` flag, you'll get an interactive in
 2. You can select which result(s) to open
 3. The appropriate action will be executed based on content type
 
-## Loading Text Documents
+## Bulk Import with `load-json`
 
-You can import text documents to make them searchable via semantic search:
+Import a JSON array of fully specified bookmarks. Content is stored. Embeddings are generated for embeddable bookmarks. Existing bookmarks (matched by URL) are skipped — no update support.
 
 ```bash
-# Import text documents from a JSON file
-bkmr load-texts path/to/documents.jsonl
-
-# Preview importing without making changes
-bkmr load-texts path/to/documents.jsonl --dry-run
+bkmr load-json bookmarks.json
+bkmr load-json bookmarks.json --dry-run
 ```
 
-The file should be in NDJSON format (one JSON object per line):
+**Input format** (JSON array):
 
 ```json
-{"id": "doc1.md", "content": "This is the content of document 1."}
-{"id": "doc2.md", "content": "This is the content of document 2."}
+[
+  {
+    "url": "https://example.com",
+    "title": "Example Site",
+    "description": "A reference site",
+    "tags": ["web", "reference"]
+  }
+]
 ```
+
+| Scenario | Command |
+|----------|---------|
+| Import bookmarks with full metadata | `load-json` |
+| Import agent memories in bulk | `load-json` (with `_mem_` tag) |
+| Import files with frontmatter and source tracking | `import-files` |
+
+For agent-specific bulk import patterns, see **[Agent Integration](Agent-Integration#bulk-import)**.
 
 ## Markdown File Content Embedding
 

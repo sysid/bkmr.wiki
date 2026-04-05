@@ -429,7 +429,7 @@ bkmr edit 123 --force-db
 
 ### Update Command
 
-The `update` command manages tags and custom openers. To edit title, URL, or description, use `bkmr edit`.
+Non-interactive updates to any bookmark field. For interactive editing, use `bkmr edit`.
 
 **Update Tags:**
 ```bash
@@ -441,13 +441,34 @@ bkmr update -n oldtag 42
 
 # Overwrite entire taglist
 bkmr update -f -t python,web 42
+```
 
+**Update Content Fields:**
+```bash
+# Set title
+bkmr update --title "New Title" 42
+
+# Set description
+bkmr update -d "New description" 42
+
+# Set URL/content
+bkmr update --url "https://new-url.com" 42
+
+# Combine multiple field updates in one call
+bkmr update --title "Updated" -d "New desc" --url "https://new.com" 42
+```
+
+**Update Opener:**
+```bash
 # Set custom opener for a URL bookmark
 bkmr update --open-with "firefox" 42
 
 # Clear custom opener (revert to default)
 bkmr update --open-with "" 42
+```
 
+**Bulk Operations:**
+```bash
 # Bulk update: add tag to multiple bookmarks
 bkmr update -t production $(bkmr search -t deploy,app --np)
 ```
