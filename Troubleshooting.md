@@ -1018,10 +1018,10 @@ bkmr --version
 
 ## Related Pages
 
-- **[Installation](Installation)** - Installation troubleshooting
-- **[Configuration](Configuration)** - Configuration details
-- **[Basic Usage](Basic-Usage)** - Common usage patterns
-- **[Search and Discovery](Search-and-Discovery)** - Search troubleshooting
-- **[Shell Scripts](Shell-Scripts)** - Shell execution issues
-- **[Template Interpolation](Template-Interpolation)** - Template issues
-- **[Editor Integration](Editor-Integration)** - LSP troubleshooting
+- **[Getting Started](Getting-Started)** — Installation
+- **[Configuration](Configuration)** — Configuration details
+- **[Basic Usage](Basic-Usage)** — Common usage patterns
+- **[Content Types](Content-Types)** — Content types, shell scripts, file import
+- **[Search and Discovery](Search-and-Discovery)** — Search issues
+- **[Template Interpolation](Template-Interpolation)** — Template issues
+- **[Editor Integration](Editor-Integration)** — LSP troubleshooting

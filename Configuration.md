@@ -294,7 +294,7 @@ bkmr import-files backup.sh --base-path SCRIPTS_HOME
 # Not as: /home/user/scripts/backup.sh (machine-specific)
 ```
 
-See [File Import and Editing](File-Import-and-Editing) for complete documentation.
+See [Content Types — File Import](Content-Types#file-import-and-smart-editing) for complete documentation.
 
 ## Command-Line Options
 
@@ -554,8 +554,7 @@ bkmr create-db "$BKMR_DB_URL"
 
 ## Related Pages
 
-- **[Installation](Installation)** - Initial setup
-- **[Basic Usage](Basic-Usage)** - Common commands
-- **[File Import and Editing](File-Import-and-Editing)** - Base paths configuration
-- **[Shell Scripts](Shell-Scripts)** - Shell execution configuration
-- **[Troubleshooting](Troubleshooting)** - Common configuration issues
+- **[Getting Started](Getting-Started)** — Initial setup
+- **[Basic Usage](Basic-Usage)** — Common commands
+- **[Content Types](Content-Types)** — Base paths, shell scripts, file import
+- **[Troubleshooting](Troubleshooting)** — Common configuration issues

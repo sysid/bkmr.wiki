@@ -182,21 +182,6 @@ deploy-app() {
 # Usage: deploy-app production false
 ```
 
-## Shell Function Stubs
-
-Shell function stubs turn bookmarked scripts into callable shell functions. For complete documentation (integration strategies, naming conventions, troubleshooting), see **[Shell Scripts — Shell Function Stubs](Shell-Scripts#shell-function-stubs)**.
-
-Quick example:
-
-```bash
-# Load all shell script bookmarks as shell functions
-source <(bkmr search --shell-stubs)
-
-# Now use them directly with arguments
-backup-database production --incremental
-deploy-app staging --dry-run
-```
-
 ## FTS Column Filtering
 
 bkmr supports column-specific full-text search using the `column:term` syntax for precise content location.
@@ -619,25 +604,6 @@ bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --update --dry-run
 bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --delete-missing
 ```
 
-## Agent Memory Workflows
-
-bkmr can serve as persistent memory for AI agents across sessions using the `_mem_` system tag:
-
-```bash
-# Store a memory (no browser, no metadata fetch)
-bkmr add "Production uses PostgreSQL 15 on port 5433" \
-  fact,infrastructure,database \
-  --title "Production database config" -t mem --no-web
-
-# Query memories (hybrid search for natural language)
-bkmr hsearch "database configuration" -t _mem_ --json --np
-
-# Filter to specific memory types
-bkmr search -t _mem_ -n gotcha --json --np
-```
-
-For complete agent integration patterns including memory taxonomy, deduplication, session workflows, bulk import, and JSON schema reference, see **[Agent Integration](Agent-Integration)**.
-
 ## Integration with Other Tools
 
 ### JSON Output Processing
@@ -716,65 +682,6 @@ git push -u origin main
 git clone <your-repo-url> ~/.config/bkmr
 ```
 
-## Troubleshooting Advanced Workflows
-
-### Template Syntax Conflicts
-
-**Problem:** Scripts containing Go templates (GitHub CLI, Docker, Helm) conflict with bkmr's Jinja2 processing:
-
-```bash
-# This fails when imported into bkmr
-gh run list --template '{{range .}}{{.name}}{{end}}'
-# Error: Template syntax error: unexpected end of variable block
-```
-
-**Solution:** Use dynamic template construction:
-
-```bash
-# Construct template at runtime to avoid {{ pattern detection
-OPEN_BRACE='{'
-CLOSE_BRACE='}'
-TEMPLATE="${OPEN_BRACE}${OPEN_BRACE}range .${CLOSE_BRACE}${CLOSE_BRACE}..."
-gh run list --template "$TEMPLATE"
-```
-
-**Common tools with conflicts:**
-- GitHub CLI (`gh`) - Go templates
-- Docker Compose - Go template variables
-- Helm charts - Go templates
-- Kubernetes manifests - Go template syntax
-- Terraform - Go template functions
-
-### Debugging Complex Workflows
-
-**Enable debug output:**
-```bash
-# Single debug flag
-bkmr -d search --tags-prefix project --ntags code
-
-# Double debug flag for more detail
-bkmr -d -d open 123
-```
-
-**Test tag prefix filtering:**
-```bash
-# Verify database contains expected tags
-bkmr tags
-
-# Check system tags are correctly applied
-bkmr search -t _snip_ --json | jq '.[].tags'
-```
-
-**Test shell function stubs:**
-```bash
-# Preview function names before sourcing
-bkmr search --shell-stubs | grep '^[a-zA-Z]' | cut -d'(' -f1
-
-# Check for conflicts with existing commands
-bkmr search --shell-stubs | grep '^[a-zA-Z]' | cut -d'(' -f1 | \
-    while read func; do type "$func" 2>&1 | grep -q "is a" && echo "Conflict: $func"; done
-```
-
 ## Performance Optimization
 
 ### Limiting Search Results
@@ -811,10 +718,9 @@ bkmr search "docker"
 
 ## Related Pages
 
-- **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
-- **[Search and Discovery](Search-and-Discovery)** - FTS and tag filtering
-- **[Shell Scripts](Shell-Scripts)** - Shell function stubs and execution
-- **[Template Interpolation](Template-Interpolation)** - Dynamic content
-- **[Configuration](Configuration)** - Advanced configuration options
-- **[File Import and Editing](File-Import-and-Editing)** - File import workflows
-- **[Content Types](Content-Types)** - Understanding content-specific actions
+- **[Core Concepts](Core-Concepts)** — Tags and system tags
+- **[Content Types](Content-Types)** — Content types, shell scripts, file import
+- **[Search and Discovery](Search-and-Discovery)** — FTS and tag filtering
+- **[Template Interpolation](Template-Interpolation)** — Dynamic content
+- **[Agent Integration](Agent-Integration)** — Agent memory workflows
+- **[Configuration](Configuration)** — Configuration options

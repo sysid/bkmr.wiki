@@ -1,45 +1,34 @@
-# bkmr Documentation
+# bkmr — Knowledge Management for Humans and Agents
 
-Welcome to the complete bkmr documentation. bkmr is a fast, feature-rich CLI tool for bookmark and snippet management with powerful search and execution capabilities.
+bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, and environment variables — all in one local SQLite database with full-text search, semantic search, and fuzzy finding. It works identically for interactive human use and programmatic agent access.
 
-## Getting Started
+**Local-first, offline, no API keys needed.**
 
-New to bkmr? Start here:
+## What bkmr Solves
 
-1. **[Quick Start](Quick-Start)** - Get productive in 5 minutes
-2. **[Installation](Installation)** - Install bkmr on your system
-3. **[Core Concepts](Core-Concepts)** - Understand bookmarks, tags, and content types
-4. **[Basic Usage](Basic-Usage)** - Learn common commands and workflows
+| Problem | How bkmr solves it |
+|---------|-------------------|
+| Snippets scattered across editors, notes, wikis | One searchable database, accessible from CLI and editors (LSP) |
+| Shell scripts lost in dotfiles or history | Store, tag, execute with arguments — generate shell function stubs |
+| Can't find that URL you bookmarked months ago | Full-text search, tag filtering, semantic search by meaning |
+| Environment configs differ across machines | Store env sets, switch with `eval "$(bkmr open <id>)"` |
+| AI agents lack persistent memory across sessions | `_mem_` content type: store/query/deduplicate agent memories |
 
-## Features
+## Two Ways to Use bkmr
 
-### Content Management
-- **[Content Types](Content-Types)** - URLs, snippets, shell scripts, markdown, environment variables
-- **[File Import & Editing](File-Import-and-Editing)** - Import files with frontmatter and smart editing
-- **[Template Interpolation](Template-Interpolation)** - Dynamic content with Jinja2 templates
+| For Humans (Interactive CLI) | For Agents (Programmatic API) |
+|---|---|
+| Interactive fuzzy search (`--fzf`) | JSON output (`--json --np`) |
+| Browser/clipboard actions | stdout output (`--stdout`) |
+| Editor integration (LSP server) | Bulk import (`load-json`) |
+| Shell script execution with editing | Memory system (`_mem_`) |
+| Semantic search (fully offline) | Hybrid search for natural language queries |
 
-### Search & Discovery
-- **[Search and Discovery](Search-and-Discovery)** - Full-text search, tags, fuzzy finding
-- **[Semantic Search](Semantic-Search)** - Local offline semantic search with fastembed
+## Get Started
 
-### Shell Integration
-- **[Shell Scripts](Shell-Scripts)** - Execute scripts with arguments and create shell stubs
-
-### Editor Integration
-- **[Editor Integration](Editor-Integration)** - LSP server, Neovim plugin, IntelliJ plugin
-
-### Agent & Programmatic Integration
-- **[Agent Integration](Agent-Integration)** - AI agent memory, JSON output, bulk import, integration patterns
-
-## Configuration & Customization
-
-- **[Configuration](Configuration)** - Settings, environment variables, and customization options
-- **[Advanced Workflows](Advanced-Workflows)** - Power user techniques and patterns
-
-## Reference
-
-- **[Troubleshooting](Troubleshooting)** - Common issues and solutions
-- **[Development](Development)** - Building from source, testing, contributing
+1. **[Getting Started](Getting-Started)** — Install and run your first commands
+2. **[Core Concepts](Core-Concepts)** — Bookmarks, tags, content types, search methods
+3. **[Agent Integration](Agent-Integration)** — Use bkmr as agent memory and knowledge store
 
 ## Quick Command Reference
 
@@ -61,8 +50,6 @@ New to bkmr? Start here:
 | `bkmr load-json <file>` | Import bookmarks from JSON array |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |
-
-For complete command reference, see [Basic Usage](Basic-Usage).
 
 ## External Resources
 

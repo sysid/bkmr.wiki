@@ -230,17 +230,67 @@ export BKMR_FZF_OPTS="--height=80% --preview='echo {}' --preview-window=right:50
 
 ## Semantic Search
 
-Local offline search using fastembed to find conceptually similar content. No API keys needed.
+Search by meaning rather than keywords. Runs **fully offline** using local embeddings — no API keys, no network calls, complete privacy.
+
+Uses [fastembed](https://github.com/Anush008/fastembed-rs) (ONNX Runtime) for embeddings, stored in [sqlite-vec](https://github.com/asg017/sqlite-vec) for fast nearest-neighbor search.
 
 ```bash
-# Semantic search (fully local, no API keys)
+# Semantic search
 bkmr sem-search "containerized application security"
 
 # Limit results
 bkmr sem-search "deploy automation" --limit 5
+
+# Non-interactive mode
+bkmr sem-search "microservice patterns" --np
 ```
 
-**See [Semantic Search](Semantic-Search) for complete documentation.**
+First use downloads the embedding model (~500MB depending on model, one-time). Cache: `~/.cache/bkmr/models/` (override with `FASTEMBED_CACHE_DIR`).
+
+### Managing Embeddings
+
+All new bookmarks are embeddable by default. Use `--no-embed` to opt out.
+
+```bash
+# Enable/disable embedding on existing bookmarks
+bkmr update 123 --embed
+bkmr update 123 --no-embed
+
+# Backfill embeddings for all embeddable bookmarks
+bkmr backfill
+
+# Force regenerate all (e.g., after model change)
+bkmr backfill --force
+
+# Preview what would be backfilled
+bkmr backfill --dry-run
+
+# Check embedding status
+bkmr info
+```
+
+### Embedding Models
+
+Configure in `~/.config/bkmr/config.toml`:
+
+```toml
+[embeddings]
+model = "NomicEmbedTextV15"  # default
+```
+
+| Model | Dimensions | Notes |
+|-------|-----------|-------|
+| `NomicEmbedTextV15` | 768 | Default, good general-purpose |
+| `NomicEmbedTextV15Q` | 768 | Quantized, faster |
+| `AllMiniLML6V2` | 384 | Smaller, faster |
+| `BGESmallENV15` | 384 | Good for English |
+| `BGEM3` | 1024 | Largest, most accurate |
+
+After changing models, run `bkmr backfill --force` to regenerate all embeddings. Dimension mismatches are detected automatically.
+
+### Privacy
+
+All processing happens locally via ONNX Runtime. No API keys, no network calls during embedding or search. Your content never leaves your machine.
 
 ## Hybrid Search
 
@@ -528,5 +578,5 @@ bkmr search "docker"
 - **[Core Concepts](Core-Concepts)** - Understanding tags and system tags
 - **[Basic Usage](Basic-Usage)** - Common search commands
 - **[Advanced Workflows](Advanced-Workflows)** - Power user search patterns
-- **[Semantic Search](Semantic-Search)** - Local offline semantic search and hybrid search details
 - **[Configuration](Configuration)** - FZF and search configuration
+- **[Agent Integration](Agent-Integration)** - JSON output, programmatic access

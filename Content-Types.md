@@ -1,6 +1,6 @@
 # Content Types and Actions
 
-bkmr handles different content types with intelligent, context-aware actions. This guide covers all supported content types and their behaviors.
+bkmr handles different content types with intelligent, context-aware actions. When you run `bkmr open`, the system tag determines what happens.
 
 ## Content Type Overview
 
@@ -26,45 +26,24 @@ bkmr add https://github.com/sysid/bkmr rust,cli
 bkmr add "https://api.example.com/daily/{{ current_date | strftime('%Y-%m-%d') }}" api,reports
 ```
 
-**Features:**
-- Automatic metadata extraction (title, description)
-- Template interpolation support
-- Support for any URL scheme (http, https, ftp, etc.)
+Automatic metadata extraction (title, description). Supports any URL scheme.
 
 ### Custom Openers
 
-Override the default open behavior for individual bookmarks with custom commands.
+Override the default open behavior per bookmark:
 
-**Setting a Custom Opener:**
 ```bash
-# Add bookmark with custom opener
+# Add with custom opener
 bkmr add https://docs.rust-lang.org rust,docs --open-with "firefox"
 
-# Use custom script with path expansion
-bkmr add https://internal.company.com work --open-with "~/bin/work-browser.sh"
-
-# Update existing bookmark with opener
+# Update existing bookmark
 bkmr update 42 --open-with "chromium --profile-directory=Work"
 
-# Clear custom opener (revert to default)
+# Clear custom opener
 bkmr update 42 --open-with ""
 ```
 
-**How Custom Openers Work:**
-- The opener command is executed via shell with the URL passed as `$1`
-- Supports path expansion: `~`, `$HOME`, environment variables
-- Only applies to URLs and local files (not `_md_`, `_shell_`, `_snip_`, `_env_`)
-
-**Execution Pattern:**
-```bash
-# When you run: bkmr open 42
-# bkmr executes: sh -c "$opener \"$1\"" -- <url>
-```
-
-**Use Cases:**
-- Open specific sites in alternative browsers
-- Use browser profiles for work/personal separation
-- Pass URLs to custom scripts for processing
+The opener command is executed via shell with the URL as `$1`. Supports path expansion (`~`, `$HOME`). Only applies to URLs and local files (not `_md_`, `_shell_`, `_snip_`, `_env_`).
 
 ## Code Snippets (`_snip_`)
 
@@ -76,66 +55,118 @@ bkmr add "const user = { name: 'John', role: 'admin' };" javascript --type snip
 
 # SQL query
 bkmr add "SELECT * FROM users WHERE created_at > NOW() - INTERVAL 7 DAY;" sql --type snip
-
-# Command line snippet
-bkmr add "docker run -it --rm -v \$(pwd):/app node:18 npm test" docker,testing --type snip
 ```
 
-**Benefits:**
-- Instant access to common code patterns
-- Reduces typing errors and ensures consistency
-- Supports any programming language
-- Template interpolation for dynamic values
-
-**LSP Integration:**
-Code snippets can be accessed directly in your editor via the built-in LSP server. See [Editor Integration](Editor-Integration) for setup instructions.
+Snippets are accessible directly in your editor via the built-in LSP server. See [Editor Integration](Editor-Integration).
 
 ## Shell Scripts (`_shell_`)
 
 **Default Action:** Interactive editor then execute
 
 ```bash
-# Simple shell script
-bkmr add "#!/bin/bash\necho 'Deployment started'\nssh server 'sudo systemctl restart app'" deploy --type shell
+# Add a shell script (editor opens for content)
+bkmr add "" deploy,production,_shell_ --title "deploy-production"
 
-# Script with template interpolation
-bkmr add "#!/bin/bash\necho 'Backup for {{ current_date | strftime('%Y-%m-%d') }}'\ntar -czf backup.tar.gz /data/" backup --type shell
+# Or with inline content
+bkmr add "#!/bin/bash\nssh server 'cd /app && git pull && systemctl restart app'" deploy --type shell
 ```
 
-**Execution Modes:**
+### Execution Modes
 
-1. **Interactive (default):** Presents editor before execution
-   ```bash
-   bkmr open 123   # Opens editor with script content
-   ```
+**Interactive (default):** Presents editor before execution — review, modify, add parameters:
+```bash
+bkmr open 123   # Opens editor with script content
+```
 
-2. **Direct execution:** Skip interactive editing
-   ```bash
-   bkmr open --no-edit 123
-   ```
+**Direct execution:** Skip the editor:
+```bash
+bkmr open --no-edit 123
+```
 
-3. **With arguments:** Pass arguments to script
-   ```bash
-   bkmr open --no-edit 123 -- --env production --dry-run
-   ```
+**With arguments:** Pass arguments via `--` separator:
+```bash
+bkmr open --no-edit 123 -- --env production --dry-run
+# In your script: $1=--env, $2=production, $3=--dry-run
+```
 
-**Interactive Editor Features:**
+### Interactive Editor Features
+
 - Pre-filled with script content
-- Vim/Emacs bindings based on shell configuration
+- Vim or Emacs bindings (auto-detected from shell config)
 - Command history saved to `~/.config/bkmr/shell_history.txt`
-- Supports modification before execution
+- Press Enter to execute, Ctrl-C to cancel
 
-**Configuration:**
+### Shell Function Stubs
+
+Transform bookmarked scripts into callable shell functions:
+
+```bash
+# View all generated function stubs
+bkmr search --shell-stubs
+
+# Example output:
+# backup-database() { bkmr open --no-edit 123 -- "$@"; }
+# export -f backup-database
+# deploy-app() { bkmr open --no-edit 124 -- "$@"; }
+# export -f deploy-app
+```
+
+**Dynamic loading** (always fresh, recommended):
+```bash
+# Add to ~/.bashrc or ~/.zshrc
+source <(bkmr search --shell-stubs)
+```
+
+**Static caching** (faster startup):
+```bash
+bkmr search --shell-stubs > ~/.config/bkmr/shell-functions.sh
+source ~/.config/bkmr/shell-functions.sh
+```
+
+**Selective loading by tag:**
+```bash
+source <(bkmr search --tags _shell_,production --shell-stubs)
+```
+
+### Shell History Integration
+
+When bkmr executes a script, the command doesn't appear in shell history (child processes can't modify parent shell history). The `--stdout` flag solves this:
+
+**Command-line buffer (recommended)** — places command on your prompt for review:
+
+```bash
+# Bash: bind to Ctrl+B
+_bkmr_widget() {
+    local raw output
+    raw=$(bkmr search --stdout --fzf --fzf-style enhanced \
+        --Ntags-prefix _imported_,prompt --ntags-prefix _snip_,_shell_ 2>/dev/null) || return
+    output=$(printf '%s' "$raw" | perl -pe 's/\e\[[0-9;?]*[ -\/]*[@-~]//g')
+    [[ -n $output ]] || return
+    READLINE_LINE=$output
+    READLINE_POINT=${#READLINE_LINE}
+}
+bind -x '"\C-b": _bkmr_widget'
+
+# Zsh: bind to Ctrl+B
+_bkmr_widget() {
+    local output
+    output=$(bkmr search --fzf --stdout 2>/dev/null)
+    if [[ -n "$output" ]]; then LBUFFER="$output"; zle redisplay; fi
+}
+zle -N _bkmr_widget
+bindkey '^b' _bkmr_widget
+```
+
+### Shell Script Configuration
+
 ```bash
 # Disable interactive mode globally
 export BKMR_SHELL_INTERACTIVE=false
 
-# Or in config.toml
+# Or in ~/.config/bkmr/config.toml
 [shell_opts]
 interactive = false
 ```
-
-**For detailed shell script management, see [Shell Scripts](Shell-Scripts).**
 
 ## Markdown Documents (`_md_`)
 
@@ -143,261 +174,180 @@ interactive = false
 
 ```bash
 # Inline markdown
-bkmr add "# Project Notes\n\n## Tasks\n- [ ] Complete docs\n- [ ] Add tests" notes --type md
+bkmr add "# Project Notes\n\n## Tasks\n- [ ] Complete docs" notes --type md
 
 # Reference to markdown file
 bkmr add "~/documents/project-specs.md" specifications --type md
-
-# Markdown with math formulas
-bkmr add "# Statistics\n\n$$E = mc^2$$\n\nInline: $P(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}$" math --type md
 ```
 
 **Features:**
-- **Interactive Table of Contents**: Fixed left sidebar with hierarchical navigation for H1-H3 headers
-- **Smart Navigation**: Click any heading to jump to that section with smooth scrolling
-- **Responsive Design**: TOC collapses on mobile devices with hamburger menu toggle
-- Full markdown rendering with syntax highlighting
-- MathJax support for LaTeX formulas
-- File path resolution (supports `~`, environment variables)
-- No template processing (to avoid conflicts with markdown syntax like `{%}`)
-- Automatic embedding updates for file-based content
+- Interactive TOC sidebar with hierarchical navigation (H1-H3)
+- Syntax highlighting, MathJax for LaTeX formulas
 - Dark mode support (inherits system theme)
-
-**TOC Generation:**
-- Automatically extracts headers from rendered HTML
-- Generates URL-safe anchor IDs from header content
-- Handles duplicate headers with numbered suffixes
-- Only processes H1, H2, and H3 levels for optimal readability
-- Works with any markdown content (inline or file-based)
-
-**Usage Examples:**
-```bash
-# Long documentation with multiple sections
-bkmr add "~/docs/api-documentation.md" api-docs --type md
-# Opens with TOC showing all API endpoints and sections
-```
+- No template processing (avoids conflicts with markdown `{%}` syntax)
 
 ### Direct File Viewing
 
-View markdown files directly without storing as bookmarks:
+View markdown files without storing as bookmarks:
 
 ```bash
-# View local markdown files
 bkmr open --file README.md
 bkmr open --file ~/docs/project-notes.md
-bkmr open --file ./documentation/api.md
-
-# Works with any supported path formats
-bkmr open --file $HOME/wiki/page.md        # Environment variables
-bkmr open --file ~/Documents/notes.md      # Tilde expansion
 ```
-
-**Direct viewing benefits:**
-- No database storage required
-- Instant rendering with full TOC support
-- Same features as bookmark-stored markdown (syntax highlighting, math support, responsive design)
-- Supports all path resolution features (relative, absolute, environment variables)
-- Perfect for quick documentation viewing during development
 
 ## Environment Variables (`_env_`)
 
 **Default Action:** Print to stdout for shell sourcing
 
 ```bash
-# Development environment
-bkmr add "export DB_URL=postgres://localhost/dev\nexport API_KEY=dev_key\nexport DEBUG=true" dev-env --type env
+# Add environment variables
+bkmr add "export DB_URL=postgres://localhost/dev\nexport API_KEY=dev_key" dev-env --type env
 
-# Production environment with templates
-bkmr add "export TIMESTAMP={{ current_date | strftime('%Y%m%d_%H%M%S') }}\nexport GIT_BRANCH={{ \"git branch --show-current\" | shell }}" deploy-env --type env
-```
-
-**Usage:**
-```bash
-# Source environment variables
+# Source them
 eval "$(bkmr open 123)"
-
-# Or use in scripts
 source <(bkmr open 123)
 ```
+
+Supports template interpolation for dynamic values (timestamps, git branch, etc.).
 
 ## Text Documents (`_imported_`)
 
 **Default Action:** Copy to clipboard
 
-Primarily used for imported text files. Usually assigned automatically during file import.
+Primarily assigned automatically during file import. Can also be set manually:
 
 ```bash
-# Import text files
-bkmr import-files ~/documents/notes.txt
-
-# Manually add text content
-bkmr add "Important phone numbers:\nSupport: 555-0123\nEmergency: 911" contacts --type text
+bkmr add "Important reference content here" reference --type text
 ```
 
 ## Agent Memory (`_mem_`)
 
-**Default Action:** Display content to stdout
-
-The `_mem_` content type is designed for AI agent workflows. Unlike other types that open browsers or copy to clipboard, `_mem_` bookmarks output their content directly to stdout — making them readable by automated processes with no side effects.
+**Default Action:** Display content to stdout (no browser, no clipboard)
 
 ```bash
 # Store an agent memory
 bkmr add "The auth service uses JWT with 24h expiry" fact,auth \
   --title "Auth token config" -t mem --no-web
 
-# Query memories (hybrid search for natural language)
+# Query memories
 bkmr hsearch "authentication" -t _mem_ --json --np
 
-# Open prints to stdout (no browser, no clipboard)
+# Open prints to stdout (machine-readable, no side effects)
 bkmr open <id>
 ```
 
-**Use cases:**
-- AI agent persistent memory across sessions
-- Cross-session knowledge that survives agent restarts
-- Machine-readable notes with no UI side effects
-
 For comprehensive patterns including memory taxonomy, deduplication, and session workflows, see **[Agent Integration](Agent-Integration)**.
+
+## File Import and Smart Editing
+
+Keep files on disk (for git, your editor, direct execution) while making them searchable and manageable in bkmr.
+
+### How It Works
+
+```
+bkmr edit <id>:
+  file_path NOT NULL? → Open source file in $EDITOR, sync changes back
+  file_path NULL?     → Open database content in template editor
+```
+
+### Frontmatter Requirement
+
+Files must have frontmatter with at least a `name:` field:
+
+**YAML frontmatter:**
+```yaml
+---
+name: "Database Backup Script"
+tags: ["database", "backup"]
+type: "_shell_"
+---
+#!/bin/bash
+pg_dump mydb > backup.sql
+```
+
+**Hash-style frontmatter** (stays executable):
+```bash
+#!/bin/bash
+# name: Database Backup Script
+# tags: database, backup
+# type: _shell_
+
+pg_dump mydb > backup.sql
+```
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `name` | **Yes** | Title for the bookmark |
+| `tags` | No | Comma-separated or YAML list |
+| `type` | No | System tag override (`_shell_`, `_md_`, `_snip_`) |
+| `description` | No | Additional context |
+
+### File Type Auto-Detection
+
+| Extension | System Tag | Default Action |
+|-----------|------------|----------------|
+| `.sh`, `.py` | `_shell_` | Interactive execution |
+| `.md` | `_md_` | Render in browser |
+| Others | `_imported_` | Copy to clipboard |
+
+Override with the `type:` frontmatter field.
+
+### Import Commands
+
+```bash
+# Single file or directory (recursive, respects .gitignore)
+bkmr import-files ~/scripts/backup.sh
+bkmr import-files ~/scripts/
+
+# With base paths for portability across machines
+bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME
+
+# Update changed files (detects content/metadata/path changes via SHA-256)
+bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --update
+
+# Preview changes
+bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME --dry-run --update
+
+# Remove bookmarks for deleted source files
+bkmr import-files ~/scripts/ --delete-missing
+```
+
+Configure base paths in `~/.config/bkmr/config.toml`:
+```toml
+[base_paths]
+SCRIPTS_HOME = "$HOME/scripts"
+DOCS_HOME = "$HOME/documents"
+```
+
+File-imported bookmarks are visually distinct in FZF (file path + timestamp shown in magenta).
 
 ## File References
 
-Any content type can reference local files instead of containing inline content:
+Any content type can reference local files:
 
 ```bash
-# Markdown file reference
 bkmr add "~/docs/api-guide.md" documentation --type md
-
-# Shell script file reference
 bkmr add "~/scripts/deploy.sh" automation --type shell
-
-# Text file reference
-bkmr add "~/notes/meeting-notes.txt" meetings --type text
 ```
 
-**File Handling:**
-- Automatic file content loading
-- Path resolution with environment variables
-- Template interpolation in file content (except for markdown files)
-- Embedding updates when files change (for embeddable bookmarks)
+File content is loaded automatically. Path resolution supports `~` and environment variables. Embeddings update when files change.
 
 ## Template Interpolation
 
-Most content types support Jinja2-style template interpolation (except markdown to avoid syntax conflicts):
+Most content types support Jinja2-style templates (except markdown):
 
-### Available Variables and Filters
-
-**Date/Time:**
 ```bash
-{{ current_date | strftime('%Y-%m-%d') }}          # 2025-06-28
-{{ current_date | strftime('%B %d, %Y') }}         # June 28, 2025
-{{ current_date | subtract_days(7) }}              # 7 days ago
-```
-
-**Environment:**
-```bash
-{{ env('HOME') }}                                   # Environment variable
-{{ env('API_KEY', 'default-key') }}                # With default value
-```
-
-**Shell Commands:**
-```bash
-{{ "whoami" | shell }}                             # Current username
-{{ "git branch --show-current" | shell }}         # Current git branch
-{{ "hostname" | shell }}                           # System hostname
-```
-
-### Template Examples
-
-**Dynamic URLs:**
-```bash
-bkmr add "https://reports.company.com/{{ current_date | strftime('%Y/%m') }}/summary" reports
-```
-
-**Parameterized Scripts:**
-```bash
-bkmr add "#!/bin/bash\necho 'Deployment on {{ current_date }}'\necho 'Branch: {{ \"git branch --show-current\" | shell }}'" deploy --type shell
-```
-
-**Environment with Context:**
-```bash
-bkmr add "export PROJECT_ROOT={{ env('HOME') }}/projects\nexport BUILD_TIME={{ current_date | strftime('%Y%m%d_%H%M%S') }}" build-env --type env
+{{ current_date | strftime('%Y-%m-%d') }}    # Date formatting
+{{ env('HOME') }}                             # Environment variable
+{{ "whoami" | shell }}                       # Shell command output
 ```
 
 **For complete template documentation, see [Template Interpolation](Template-Interpolation).**
 
-## Smart Actions in Practice
-
-### Workflow Integration
-
-**1. Copy-Edit-Execute Pattern:**
-```bash
-# Copy snippet for modification
-bkmr search --fzf -t _snip_,docker
-# Edit and use in your editor
-
-# Execute automation script
-bkmr search --fzf -t _shell_,deploy
-# Interactive edit with parameters, then execute
-```
-
-**2. Documentation Flow:**
-```bash
-# Quick reference lookup
-bkmr search --fzf -t _md_,api
-# Opens rendered documentation in browser
-
-# Environment setup
-eval "$(bkmr search --np -t _env_,development)"
-```
-
-**3. Chained Actions:**
-```bash
-# Shell script that uses other bookmarks
-bkmr add "#!/bin/bash\neval \"\$(bkmr open 7)\"\npsql -c \"\$(bkmr open 5)\"" db-workflow --type shell
-```
-
-### FZF Integration
-
-When using `bkmr search --fzf`, actions are displayed and executable:
-
-- **Enter:** Execute default action
-- **Ctrl-O:** Copy URL/content to clipboard (context-aware)
-- **Ctrl-E:** Edit bookmark
-- **Ctrl-D:** Delete bookmark
-
-## Best Practices
-
-**1. Consistent Tagging:**
-```bash
-# Language + purpose
-bkmr add "code here" python,authentication --type snip
-
-# Environment + technology
-bkmr add "export vars" docker,development --type env
-
-# Action + domain
-bkmr add "script content" deploy,production --type shell
-```
-
-**2. Template Usage:**
-- Use templates for dynamic content that changes based on context
-- Prefer shell filters for system information
-- Use date filters for time-based content
-
-**3. Content Organization:**
-- Use system tags (`_snip_`, `_shell_`, etc.) consistently
-- Add descriptive tags for easy discovery
-- Group related content with common tag prefixes
-
-**4. Security Considerations:**
-- Be cautious with shell scripts containing sensitive data
-- Use environment variables for secrets rather than inline content
-- Review scripts before execution, especially in interactive mode
-
 ## Related Pages
 
-- **[Shell Scripts](Shell-Scripts)** - Detailed shell script management
-- **[Template Interpolation](Template-Interpolation)** - Dynamic content
-- **[File Import and Editing](File-Import-and-Editing)** - File integration
-- **[Search and Discovery](Search-and-Discovery)** - Finding content
-- **[Editor Integration](Editor-Integration)** - LSP integration for snippets
+- **[Template Interpolation](Template-Interpolation)** — Dynamic content
+- **[Search and Discovery](Search-and-Discovery)** — Finding content
+- **[Editor Integration](Editor-Integration)** — LSP integration for snippets
+- **[Agent Integration](Agent-Integration)** — Agent memory patterns
+- **[Configuration](Configuration)** — Content type configuration

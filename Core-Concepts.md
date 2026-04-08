@@ -13,7 +13,7 @@ In bkmr, a **bookmark** is any piece of content you want to store and retrieve l
 │                     Bookmark                        │
 ├──────────────┬──────────────────────────────────────┤
 │ id           │ Auto-incremented integer             │
-│ URL/Content  │ The payload: a URL, code, script,   │
+│ URL/Content  │ The payload: a URL, code, script,    │
 │              │ markdown, or env vars                │
 │ Title        │ Human-readable name                  │
 │ Description  │ Optional notes/context               │
@@ -22,7 +22,7 @@ In bkmr, a **bookmark** is any piece of content you want to store and retrieve l
 │ open_with    │ Custom opener command (optional)     │
 │ embeddable   │ Whether to generate embeddings       │
 ├──────────────┴──────────────────────────────────────┤
-│ FTS5 index  │  vec_bookmarks (embeddings)           │
+│ FTS5 index   │  vec_bookmarks (embeddings)          │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -116,7 +116,7 @@ bkmr add "# Title\n\n## Section" docs,_md_ --title "Documentation"
                         bkmr open <id>
                               │
                     ┌─────────┴──────────┐
-                    │  What system tag?   │
+                    │  What system tag?  │
                     └─────────┬──────────┘
           ┌──────┬──────┬─────┼─────┬──────┬──────┐
           ▼      ▼      ▼     ▼     ▼      ▼      ▼
@@ -211,7 +211,7 @@ bkmr import-files ~/scripts/backup.sh
 bkmr edit <imported-id>
 ```
 
-See [File Import and Editing](File-Import-and-Editing) for details.
+See [Content Types — File Import](Content-Types#file-import-and-smart-editing) for details.
 
 ## Template Interpolation
 

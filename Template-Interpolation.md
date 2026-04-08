@@ -307,63 +307,6 @@ bkmr add "# Generated on {{ current_date | strftime('%B %d, %Y at %H:%M') }}
 # Branch: {{ \"git branch --show-current\" | shell }}" doc-header,_snip_ --title "doc-header"
 ```
 
-## Workflow Examples
-
-### Search and Discovery
-
-```bash
-# Step 1: Search without interpolation (see template structure)
-bkmr search "backup"
-# Output: backup-{{ current_date | strftime('%Y%m%d') }}.sh
-
-# Step 2: Search with interpolation (see resolved values)
-bkmr search --interpolate "backup"
-# Output: backup-20251012.sh
-
-# Step 3: Use fuzzy finder (automatic interpolation)
-bkmr search --fzf "backup"
-# Preview shows: backup-20251012.sh
-# Press Enter to execute
-```
-
-### Development Workflow
-
-```bash
-# Store dynamic API endpoints
-bkmr add "https://api.dev.company.com/{{ env('USER') }}/data" api,dev --title "dev-api"
-bkmr add "https://api.prod.company.com/data?key={{ env('API_KEY') }}" api,prod --title "prod-api"
-
-# Quick access with automatic interpolation
-bkmr search --fzf "api"          # Shows resolved URLs
-bkmr open <id>                   # Opens interpolated URL
-```
-
-### Script Management
-
-```bash
-# Create parameterized script
-bkmr add "#!/bin/bash
-echo 'Deploying to {{ env('ENVIRONMENT', 'development') }} at {{ current_date }}'
-kubectl apply -f deployment-{{ env('ENVIRONMENT', 'dev') }}.yaml
-kubectl rollout status deployment/app-{{ env('ENVIRONMENT', 'dev') }}" deploy,k8s,_shell_ --title "k8s-deploy"
-
-# Execute with automatic interpolation
-bkmr open <id>  # Script runs with resolved variables
-```
-
-### Environment Management
-
-```bash
-# Create context-aware environment
-bkmr add "export WORKSPACE={{ env('HOME') }}/workspaces/{{ \"git branch --show-current\" | shell }}
-export BUILD_DATE={{ current_date | strftime('%Y%m%d') }}
-export HOSTNAME={{ \"hostname\" | shell }}
-export GIT_COMMIT={{ \"git rev-parse --short HEAD\" | shell }}" workspace,_env_ --title "workspace-env"
-
-# Source with automatic interpolation
-eval "$(bkmr open <id>)"  # Variables resolved before sourcing
-```
-
 ## Implementation Details
 
 ### Lazy Evaluation Pattern
@@ -647,8 +590,7 @@ Be cautious with shell commands in templates:
 
 ## Related Pages
 
-- **[Content Types](Content-Types)** - How interpolation works with different content types
-- **[Shell Scripts](Shell-Scripts)** - Using templates in shell script bookmarks
-- **[Search and Discovery](Search-and-Discovery)** - Searching with and without interpolation
-- **[Configuration](Configuration)** - Template-related configuration
-- **[Basic Usage](Basic-Usage)** - Common template patterns in daily workflows
+- **[Content Types](Content-Types)** — How interpolation works with different content types
+- **[Search and Discovery](Search-and-Discovery)** — Searching with and without interpolation
+- **[Configuration](Configuration)** — Template-related configuration
+- **[Basic Usage](Basic-Usage)** — Common template patterns in daily workflows

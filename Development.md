@@ -754,7 +754,7 @@ impl From<DomainError> for ApplicationError {
 
 ## Related Pages
 
-- **[Installation](Installation)** - Installation instructions
+- **[Getting Started](Getting-Started)** - Installation instructions
 - **[Basic Usage](Basic-Usage)** - Using bkmr
 - **[Troubleshooting](Troubleshooting)** - Common issues
 - **[Configuration](Configuration)** - Configuration details

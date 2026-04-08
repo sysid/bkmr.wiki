@@ -376,5 +376,5 @@ Same schema as `search --json` (single-element array).
 - **[Core Concepts](Core-Concepts)** — Bookmarks, tags, system tags
 - **[Search and Discovery](Search-and-Discovery)** — FTS, tag filtering, semantic search, hybrid search
 - **[Content Types](Content-Types)** — `_mem_` and other content types
-- **[Semantic Search](Semantic-Search)** — Local offline embeddings and vector search
+- **[Search and Discovery — Semantic Search](Search-and-Discovery#semantic-search)** — Local offline embeddings and vector search
 - **[Configuration](Configuration)** — Database, embedding model, output settings
