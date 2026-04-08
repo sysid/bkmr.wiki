@@ -922,8 +922,8 @@ bkmr import-files ~/scripts/ --base-path SCRIPTS_HOME
 
 4. **Recreate embeddings (if using semantic search):**
 ```bash
-# Mark bookmarks as embeddable
-bkmr set-embeddable <id> --enable
+# Enable embedding on existing bookmarks
+bkmr update <id> --embed
 
 # Backfill embeddings (local, no API keys needed)
 bkmr backfill

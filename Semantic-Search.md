@@ -9,7 +9,7 @@ Semantic search uses local embeddings (vector representations of text) via [fast
 ## Requirements
 
 - No external API keys needed — everything runs locally
-- First use downloads the embedding model (~130MB, one-time)
+- First use downloads the embedding model (~500MB, dep on chosen model, one-time)
 - Model cache location: `~/.cache/bkmr/models/` (override with `FASTEMBED_CACHE_DIR`)
 
 ## Basic Usage
@@ -40,16 +40,26 @@ bkmr sem-search "deployment automation script"
 bkmr sem-search "error handling patterns"
 ```
 
-## Managing Embeddable Content
+## Embedding Defaults
 
-Not all content benefits from semantic embeddings. By default, new bookmarks are not marked as embeddable.
+All new bookmarks are embeddable by default and participate in semantic search. Use `--no-embed` to opt out:
 
 ```bash
-# Mark a bookmark as embeddable (will generate embeddings)
-bkmr set-embeddable 123 --enable
+# Add without embedding
+bkmr add "https://example.com" tag1,tag2 --no-embed
 
-# Mark a bookmark as non-embeddable
-bkmr set-embeddable 123 --disable
+# Import files without embeddings
+bkmr import-files ./scripts --no-embed
+```
+
+## Managing Embeddings on Existing Bookmarks
+
+```bash
+# Enable embedding (generates immediately)
+bkmr update 123 --embed
+
+# Disable embedding (removes embedding)
+bkmr update 123 --no-embed
 
 # Backfill embeddings for all embeddable bookmarks that lack them
 bkmr backfill
