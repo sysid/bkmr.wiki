@@ -2,6 +2,8 @@
 
 bkmr provides multiple powerful search methods to help you quickly find the content you need.
 
+![fzf demo](https://raw.githubusercontent.com/sysid/bkmr/main/docs/fzf-demo.gif)
+
 ## Search Methods Overview
 
 bkmr supports five complementary search approaches:

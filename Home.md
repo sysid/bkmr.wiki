@@ -4,6 +4,8 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 
 **Local-first, offline, no API keys needed.**
 
+![bkmr demo](https://raw.githubusercontent.com/sysid/bkmr/main/docs/demo.gif)
+
 ## What bkmr Solves
 
 | Problem | How bkmr solves it |

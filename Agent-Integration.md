@@ -2,6 +2,8 @@
 
 bkmr's search, storage, and action system works identically for human users and automated agents. The difference is the **access pattern**: humans use `--fzf` and browsers; agents use `--json`, `--np`, and `--stdout`.
 
+![agent demo](https://raw.githubusercontent.com/sysid/bkmr/main/docs/agent-demo.gif)
+
 ```
                           bkmr database
                         (SQLite + FTS5 + sqlite-vec)

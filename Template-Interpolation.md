@@ -352,17 +352,15 @@ Template interpolation errors are handled gracefully:
 gh run list --template '{{range .}}{{.name}}{{end}}'
 # Error: Template syntax error: unexpected end of variable block
 
-# ✅ Solution: Construct template dynamically to avoid {{ pattern
+# ✅ Solution1: Escape template interpolation, MiniJinja passes raw blocks through verbatim.
+{% raw %}gh run list --template '{{range .}}{{.name}}{{end}}'{% endraw %}
+
+# ✅ Solution2: Construct template dynamically to avoid {{ pattern
 OPEN_BRACE='{'
 CLOSE_BRACE='}'
 TEMPLATE="${OPEN_BRACE}${OPEN_BRACE}range .${CLOSE_BRACE}${CLOSE_BRACE}..."
 gh run list --template "$TEMPLATE"
 ```
-
-**Alternative Solutions:**
-- Store command without template in bookmarks
-- Use shell variables to construct templates at runtime
-- Quote or escape template patterns differently
 
 ### Template Not Rendering
 

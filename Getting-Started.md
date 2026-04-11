@@ -2,6 +2,8 @@
 
 Get productive with bkmr in 5 minutes.
 
+![bkmr demo](https://raw.githubusercontent.com/sysid/bkmr/main/docs/demo.gif)
+
 ## Installation
 
 No dependencies required for basic functionality. Semantic search works offline — no API keys needed.
