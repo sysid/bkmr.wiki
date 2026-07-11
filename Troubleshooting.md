@@ -346,8 +346,8 @@ wl-paste
 **Debug Clipboard Detection:**
 ```bash
 # bkmr auto-detects Wayland vs X11 via WAYLAND_DISPLAY
-# Use debug logging to see which tool is used:
-RUST_LOG=debug bkmr open <id> 2>&1 | grep -i clipboard
+# Use debug logging to see which tool is used (-dd; bkmr ignores RUST_LOG):
+bkmr -dd open <id> 2>&1 | grep -i clipboard
 
 # Expected output examples:
 # "Wayland detected, using wl-copy"
@@ -400,8 +400,8 @@ bkmr show <id>
 
 4. **Check for errors:**
 ```bash
-# Enable debug logging
-RUST_LOG=debug bkmr open <id>
+# Enable debug logging (-dd; bkmr ignores RUST_LOG)
+bkmr -dd open <id>
 ```
 
 ### Interactive Editor Not Appearing
@@ -515,8 +515,8 @@ bkmr open <id>  # Should copy resolved date
 
 4. **Check logs:**
 ```bash
-# Enable debug logging
-RUST_LOG=debug bkmr open <id> 2>&1 | grep -i template
+# Enable debug logging (-dd; bkmr ignores RUST_LOG)
+bkmr -dd open <id> 2>&1 | grep -i template
 ```
 
 ### Environment Variables Not Expanding
@@ -651,8 +651,8 @@ bkmr import-files ~/scripts/ --dry-run
 
 4. **Enable debug logging:**
 ```bash
-# See detailed import process
-RUST_LOG=debug bkmr import-files ~/scripts/
+# See detailed import process (-dd; bkmr ignores RUST_LOG)
+bkmr -dd import-files ~/scripts/
 ```
 
 ### Base Path Not Found
@@ -792,12 +792,16 @@ python3 scripts/lsp/list_snippets.py --language rust --debug
 
 1. **Enable debug logging:**
 ```bash
-# Start LSP with debug output
-RUST_LOG=debug bkmr lsp 2>/tmp/bkmr-lsp.log
+# Start LSP with debug output (-d=info, -dd=debug, -ddd=trace).
+# Note: bkmr ignores RUST_LOG — verbosity comes only from the -d flag count.
+bkmr -dd lsp 2>/tmp/bkmr-lsp.log
 
 # Watch logs
 tail -f /tmp/bkmr-lsp.log
 ```
+
+> When launched by Neovim the server's stderr is captured by the LSP client
+> rather than this redirect — read it with `:LspLog`.
 
 2. **Check for database issues:**
 ```bash
@@ -963,15 +967,15 @@ bkmr -d search "test"
 # Double debug flag (more verbose)
 bkmr -d -d search "test"
 
-# Maximum verbosity with RUST_LOG
-RUST_LOG=debug bkmr search "test"
-RUST_LOG=trace bkmr search "test"  # Very verbose
+# Maximum verbosity (bkmr ignores RUST_LOG; level comes from the -d count)
+bkmr -dd search "test"          # debug
+bkmr -ddd search "test"         # trace (very verbose)
 ```
 
 **Redirect debug output:**
 ```bash
 # Save to file for analysis
-RUST_LOG=debug bkmr search "test" 2>/tmp/bkmr-debug.log
+bkmr -dd search "test" 2>/tmp/bkmr-debug.log
 
 # View log
 cat /tmp/bkmr-debug.log
@@ -982,13 +986,13 @@ cat /tmp/bkmr-debug.log
 **Test specific components:**
 ```bash
 # Search debugging
-RUST_LOG=debug bkmr search "test" 2>&1 | grep -i "search"
+bkmr -dd search "test" 2>&1 | grep -i "search"
 
 # Action debugging
-RUST_LOG=debug bkmr open <id> 2>&1 | grep -i "action"
+bkmr -dd open <id> 2>&1 | grep -i "action"
 
 # Template debugging
-RUST_LOG=debug bkmr open <id> 2>&1 | grep -i "template"
+bkmr -dd open <id> 2>&1 | grep -i "template"
 ```
 
 ## Getting Help
@@ -1009,7 +1013,7 @@ bkmr --version
 - bkmr version
 - Operating system
 - Steps to reproduce
-- Debug logs (`RUST_LOG=debug`)
+- Debug logs (from `bkmr -dd`)
 - Configuration files (sanitized)
 
 4. **Community support:**

@@ -313,10 +313,25 @@ Available for all commands:
 
 **Debug levels:**
 ```bash
-bkmr -d search python       # Basic debug info
-bkmr -d -d search python    # Verbose debug info
-RUST_LOG=debug bkmr search  # Maximum debugging
+bkmr -d search python        # Basic debug info (info level)
+bkmr -d -d search python     # Verbose debug info (debug level)
+bkmr -d -d -d search python  # Maximum verbosity (trace level)
 ```
+
+**Colored output:**
+
+Colored output is enabled automatically when writing to an interactive
+terminal and disabled automatically when output is piped or redirected, so
+there is no separate "reduced color" mode. To force colors off even on a
+terminal, use either of:
+
+```bash
+bkmr search --no-color      # flag (accepted in any position, e.g. `bkmr --no-color search`)
+NO_COLOR=1 bkmr search      # NO_COLOR convention (https://no-color.org/)
+```
+
+There is currently no config-file setting for color; the flag and the
+`NO_COLOR` environment variable are the only controls.
 
 ### Search Command Options
 

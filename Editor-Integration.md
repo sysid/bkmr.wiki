@@ -87,6 +87,13 @@ require("bkmr").setup({
 })
 ```
 
+> **The `filetypes` override *replaces* the defaults — it does not merge.** Lua's
+> `vim.tbl_deep_extend` does not merge list-like tables, so a `filetypes` list you
+> pass to `setup{}` fully replaces bkmr-nvim's built-in list. If you override it,
+> include **every** filetype you want: a missing entry (e.g. `make`) means the LSP
+> silently never attaches to those buffers and completion looks broken. See
+> [bkmr-nvim#1](https://github.com/sysid/bkmr-nvim/issues/1).
+
 ### Usage
 
 **Commands:**
@@ -113,6 +120,29 @@ bkmr lsp
 # Start without template interpolation
 bkmr lsp --no-interpolation
 ```
+
+### Triggering Completion
+
+The bkmr LSP server declares **no trigger characters** and only responds to a
+**manually-invoked** completion request (LSP `triggerKind = Invoked`). An
+automatic, as-you-type request that carries no completion context receives an
+empty list (the server logs `No completion context - skipping`, or
+`Ignoring automatic trigger` for a non-Invoked trigger kind). What this means per
+client:
+
+- **nvim-cmp / blink.cmp**: these request with an `Invoked` context, so bkmr
+  snippets appear in the completion menu as you type — no extra action needed.
+- **Neovim native completion / `omnifunc` (`<C-x><C-o>`) / `vim.lsp.completion`**:
+  invoke completion manually (e.g. `<C-Space>`); `vim.lsp.completion` sends
+  `Invoked` by default.
+- **VS Code / other LSP clients**: if snippets don't appear while typing, trigger
+  completion manually (e.g. `Ctrl+Space`) — the server needs an `Invoked` request.
+
+Snippets are filtered by the buffer's filetype (language id): a snippet must be
+tagged `_snip_` **and** the language (e.g. `make`), or `universal`. Items are
+returned with `InsertTextFormat = Snippet`, so the client's snippet engine
+expands the `${1:...}` / `$0` placeholders (see
+[Neovim: Snippet Expansion & Placeholder Navigation](#neovim-snippet-expansion--placeholder-navigation)).
 
 ### LSP Commands Reference
 
@@ -154,7 +184,7 @@ lspconfig.configs.bkmr_lsp = {
     filetypes = {
       "rust", "python", "javascript", "typescript", "go",
       "java", "c", "cpp", "html", "css", "shell", "yaml",
-      "json", "markdown", "vim"
+      "json", "markdown", "vim", "toml", "make"
     },
     root_dir = function(fname)
       return lspconfig.util.find_git_ancestor(fname)
@@ -193,6 +223,51 @@ lspconfig.bkmr_lsp.setup{
   end
 }
 ```
+
+### Neovim: Snippet Expansion & Placeholder Navigation
+
+bkmr returns completions as LSP snippets (`InsertTextFormat = Snippet`), so your
+completion setup must (a) expand snippets and (b) provide keys to jump between the
+`${1}` / `$0` placeholders. This is the client's job — bkmr forwards the
+placeholders verbatim.
+
+With **nvim-cmp**, wire a snippet engine and add jump mappings — crucially in
+both insert *and* select mode (`{ 'i', 's' }`), since tab-stops are selected in
+select mode (a common reason `<Tab>` "does nothing" after expansion):
+
+```lua
+cmp.setup({
+  snippet = {
+    expand = function(args) vim.snippet.expand(args.body) end, -- native, nvim 0.10+
+  },
+  mapping = cmp.mapping.preset.insert({
+    ['<C-Space>'] = cmp.mapping.complete(),        -- manual invoke (Invoked context)
+    ['<Tab>'] = cmp.mapping(function(fallback)
+      if cmp.visible() then cmp.select_next_item()
+      elseif vim.snippet.active({ direction = 1 }) then vim.snippet.jump(1)
+      else fallback() end
+    end, { 'i', 's' }),
+    ['<S-Tab>'] = cmp.mapping(function(fallback)
+      if cmp.visible() then cmp.select_prev_item()
+      elseif vim.snippet.active({ direction = -1 }) then vim.snippet.jump(-1)
+      else fallback() end
+    end, { 'i', 's' }),
+  }),
+})
+```
+
+**Placeholder mirroring:** a tab-stop number reused several times (e.g. `$1`
+appearing three times) is *one* linked stop — fill it once and every occurrence
+updates together. `$0` is the final cursor position. Example (a Makefile target):
+
+```make
+.PHONY: $1
+$1:  ## $1
+	$0
+```
+
+Trigger completion, type the target name once (all three `$1` update), press
+`<Tab>` to land on the recipe line (`$0`).
 
 ### VS Code Configuration
 
@@ -574,6 +649,27 @@ bkmr --version
 - VS Code: Check "Output" → "Language Server" logs
 - Vim: `:LspStatus` or check vim-lsp logs
 
+### Completion Only Works on Manual Invoke
+
+The server has no trigger characters and requires an `Invoked` completion context
+(see [Triggering Completion](#triggering-completion)). If nothing appears while
+typing, invoke completion manually (`<C-Space>` / `<C-x><C-o>`). With nvim-cmp,
+ensure `cmp.mapping.complete()` is mapped; if `<C-Space>` seems dead, your
+terminal may be swallowing the keycode — map an alternate key.
+
+### bkmr-nvim: No Snippets for a Specific Filetype (e.g. Makefile)
+
+If completion works for some languages but not others, the filetype is likely
+missing from your `setup{}` `filetypes` override, which *replaces* the defaults
+rather than extending them. Verify the LSP attached to the buffer:
+
+```
+:LspInfo    " is bkmr_lsp listed for this buffer?
+```
+
+If not, add the filetype (e.g. `make`) to the `filetypes` list. See
+[bkmr-nvim#1](https://github.com/sysid/bkmr-nvim/issues/1).
+
 ### Snippets Not Filtered by Language
 
 **Issue:** All snippets appear regardless of file type
@@ -625,8 +721,8 @@ echo $VARIABLE_NAME
 
 **Enable detailed logging:**
 ```bash
-# Start LSP with debug logging
-RUST_LOG=debug bkmr lsp 2>/tmp/bkmr-lsp.log
+# Start LSP with debug logging (-d=info, -dd=debug, -ddd=trace)
+bkmr -dd lsp 2>/tmp/bkmr-lsp.log
 
 # In another terminal, watch logs
 tail -f /tmp/bkmr-lsp.log
@@ -634,11 +730,18 @@ tail -f /tmp/bkmr-lsp.log
 # Trigger completion in editor, check logs for errors
 ```
 
+> **Note:** Logging verbosity is controlled by the `-d` flag count, **not** the
+> `RUST_LOG` environment variable — the `bkmr` binary ignores `RUST_LOG` entirely
+> (log level comes only from `-d`/`-dd`/`-ddd`). In Neovim the server's stderr is
+> captured by the LSP client, not the redirect above — read it with `:LspLog`
+> (or `:lua vim.cmd('edit ' .. vim.lsp.get_log_path())`).
+
 **Common log messages:**
-- `Received completion request` - LSP client requesting completions
-- `Filtering snippets for language: rust` - Language detection working
-- `Found N snippets for language` - Snippets being served
-- `Template rendering failed` - Template syntax errors
+- `Completion request for <uri>:<line>,<col>` - LSP client requesting completions
+- `No completion context - skipping` - request lacked an `Invoked` context (expected for automatic triggers)
+- `Document opened: <uri> (language: <lang>)` - filetype/language detection
+- `Returning N completion items for query: ...` - snippets being served
+- `Template rendering failed` - template syntax errors
 
 ### Testing LSP Commands
 

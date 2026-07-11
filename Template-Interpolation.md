@@ -485,8 +485,8 @@ bkmr search --fzf "bookmark-name"
 
 **Method 3: Check logs**
 ```bash
-# Enable debug logging
-RUST_LOG=debug bkmr open <id> 2>&1 | grep -i template
+# Enable debug logging (-d=info, -dd=debug, -ddd=trace; bkmr ignores RUST_LOG)
+bkmr -dd open <id> 2>&1 | grep -i template
 ```
 
 **Method 4: Test incrementally**

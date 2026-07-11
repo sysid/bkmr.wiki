@@ -335,40 +335,30 @@ rm -f ../db/bkmr.db
 
 ### Debug Logging
 
-**Enable debug output:**
+**Enable debug output** — the binary's log level comes from the `-d` flag count.
+`cargo run` and the compiled binary **ignore `RUST_LOG`** (it is honored only under
+`cargo test`, whose harness reads it via `EnvFilter`).
+
 ```bash
-# Application debug logs
-RUST_LOG=debug cargo run -- search "test"
-
-# Trace level (very verbose)
-RUST_LOG=trace cargo run -- search "test"
-
-# Specific modules
-RUST_LOG=bkmr::application=debug cargo run -- search "test"
-RUST_LOG=bkmr::lsp=debug cargo run -- lsp
-
-# Multiple modules
-RUST_LOG=bkmr::application=debug,bkmr::infrastructure=debug cargo run -- search "test"
-```
-
-**Debug flags:**
-```bash
-# Single debug flag
-cargo run -- -d search "test"
-
-# Double debug flag (more verbose)
-cargo run -- -d -d search "test"
+# -d=info, -dd=debug, -ddd=trace (single GLOBAL level)
+cargo run -- -d search "test"     # info
+cargo run -- -dd search "test"    # debug
+cargo run -- -ddd search "test"   # trace (very verbose)
 
 # Save logs to file
-RUST_LOG=debug cargo run -- search "test" 2>/tmp/bkmr-debug.log
+cargo run -- -dd search "test" 2>/tmp/bkmr-debug.log
 ```
+
+The `-d` flag sets one global level — the binary has **no per-module filtering**.
+To focus on a component, pipe to `grep` (see [Common Debug Scenarios](#common-debug-scenarios)).
+Per-module filters like `RUST_LOG=bkmr::lsp=debug` work only under `cargo test`.
 
 ### Testing LSP
 
 **Test LSP server:**
 ```bash
-# Start LSP in debug mode
-RUST_LOG=debug ./target/debug/bkmr lsp 2>/tmp/bkmr-lsp.log
+# Start LSP in debug mode (-dd; the binary ignores RUST_LOG)
+./target/debug/bkmr -dd lsp 2>/tmp/bkmr-lsp.log
 
 # In another terminal, watch logs
 tail -f /tmp/bkmr-lsp.log
@@ -391,20 +381,20 @@ echo '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' | ./target/deb
 
 **Search not working:**
 ```bash
-# Debug search execution
-RUST_LOG=bkmr::application::services::bookmark_service=debug cargo run -- search "test" 2>&1 | grep -i search
+# Debug search execution (global -dd, narrowed with grep)
+cargo run -- -dd search "test" 2>&1 | grep -i search
 ```
 
 **Template not interpolating:**
 ```bash
-# Debug template rendering
-RUST_LOG=bkmr::application::services::template_service=debug cargo run -- open <id> 2>&1 | grep -i template
+# Debug template rendering (global -dd, narrowed with grep)
+cargo run -- -dd open <id> 2>&1 | grep -i template
 ```
 
 **Database issues:**
 ```bash
-# Debug database operations
-RUST_LOG=bkmr::infrastructure::repository=debug cargo run -- search "test" 2>&1 | grep -i database
+# Debug database operations (global -dd, narrowed with grep)
+cargo run -- -dd search "test" 2>&1 | grep -i database
 ```
 
 ## Contributing
