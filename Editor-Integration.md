@@ -139,7 +139,9 @@ client:
   completion manually (e.g. `Ctrl+Space`) — the server needs an `Invoked` request.
 
 Snippets are filtered by the buffer's filetype (language id): a snippet must be
-tagged `_snip_` **and** the language (e.g. `make`), or `universal`. Items are
+tagged `_snip_` **and** one of the language's tag aliases (e.g. `js` or
+`javascript` for `javascript`; see [Language Mapping](#language-mapping)), or
+`universal`. Tags match exactly: `rust-analyzer` does not match a `rust` buffer. Items are
 returned with `InsertTextFormat = Snippet`, so the client's snippet engine
 expands the `${1:...}` / `$0` placeholders (see
 [Neovim: Snippet Expansion & Placeholder Navigation](#neovim-snippet-expansion--placeholder-navigation)).
@@ -154,7 +156,7 @@ All commands are executed via `workspace/executeCommand`:
 | `bkmr.updateSnippet` | `id` (required)<br>`url` (optional)<br>`title` (optional)<br>`description` (optional)<br>`tags` (optional) | Updated snippet | Updates existing snippet |
 | `bkmr.getSnippet` | `id` (required) | Snippet data | Retrieves snippet by ID |
 | `bkmr.deleteSnippet` | `id` (required) | Success status | Deletes snippet |
-| `bkmr.listSnippets` | `language` (optional) | `{snippets: []}` | Lists snippets filtered by language |
+| `bkmr.listSnippets` | `language` (optional) | `{snippets: []}` | Lists snippets filtered by language (same tag aliases as completion; `universal` not included) |
 | `bkmr.insertFilepathComment` | Direct string URI | WorkspaceEdit | Inserts relative filepath as comment |
 
 **Example Command Usage:**
@@ -379,21 +381,26 @@ The LSP server automatically detects file types and filters snippets accordingly
 
 | Language | Extensions | LSP ID | Tag Aliases | Comment Style |
 |----------|------------|--------|-------------|---------------|
-| Rust | `.rs` | `rust` | `rust` | `//`, `/* */` |
+| Rust | `.rs` | `rust` | `rust`, `rs` | `//`, `/* */` |
 | Python | `.py` | `python` | `python`, `py` | `#` |
-| JavaScript | `.js`, `.mjs` | `javascript` | `javascript`, `js` | `//`, `/* */` |
-| TypeScript | `.ts`, `.tsx` | `typescript` | `typescript`, `ts` | `//`, `/* */` |
+| JavaScript | `.js`, `.mjs` | `javascript`, `javascriptreact` | `javascript`, `js` (+ `javascriptreact`, `jsx` for React) | `//`, `/* */` |
+| TypeScript | `.ts`, `.tsx` | `typescript`, `typescriptreact` | `typescript`, `ts` (+ `typescriptreact`, `tsx` for React) | `//`, `/* */` |
 | Go | `.go` | `go` | `go`, `golang` | `//`, `/* */` |
-| Shell | `.sh`, `.bash` | `shell`, `sh` | `shell`, `sh`, `bash` | `#` |
+| Shell | `.sh`, `.bash` | `shellscript`, `shell`, `sh`, `bash`, `zsh` | `shell`, `sh`, `bash`, `zsh`, `shellscript` | `#` |
 | Java | `.java` | `java` | `java` | `//`, `/* */` |
 | C/C++ | `.c`, `.cpp`, `.h` | `c`, `cpp` | `c`, `cpp` | `//`, `/* */` |
 | HTML | `.html` | `html` | `html` | `<!-- -->` |
 | CSS | `.css` | `css` | `css` | `/* */` |
-| Ruby | `.rb` | `ruby` | `ruby` | `#` |
+| Ruby | `.rb` | `ruby` | `ruby`, `rb` | `#` |
 | PHP | `.php` | `php` | `php` | `//`, `/* */` |
 | YAML | `.yaml`, `.yml` | `yaml` | `yaml`, `yml` | `#` |
 | JSON | `.json` | `json` | `json` | N/A |
 | Markdown | `.md` | `markdown` | `markdown`, `md` | `<!-- -->` |
+| Makefile | `Makefile` | `make`, `makefile` | `make`, `makefile` | `#` |
+| Dockerfile | `Dockerfile` | `dockerfile` | `dockerfile`, `docker` | `#` |
+
+An LSP ID not listed here matches only the tag of the same name (lowercased), e.g.
+`objective-c` → `objective-c`. `scss`/`sass` buffers also accept `css` snippets.
 
 ### Creating Language-Specific Snippets
 
