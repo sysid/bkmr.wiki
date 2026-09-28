@@ -734,12 +734,10 @@ bkmr search -t _snip_
 bkmr search -t _snip_,rust
 ```
 
-2. **Test LSP server:**
+2. **Test LSP server** (from a bkmr checkout; raw JSON piped with `echo` lacks the
+   `Content-Length` header and only returns a `Parse error`):
 ```bash
-# Test basic connectivity
-echo '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' | bkmr lsp
-
-# Should return JSON with capabilities
+scripts/test/lsp_probe.py capabilities
 ```
 
 3. **Check bkmr version:**
@@ -778,10 +776,10 @@ bkmr update -t python <id>
 # Should match language ID (python, rust, javascript)
 ```
 
-3. **Test language filtering:**
+3. **Test language filtering** (from a bkmr checkout):
 ```bash
-# Use test scripts
-python3 scripts/lsp/list_snippets.py --language rust --debug
+scripts/test/lsp_probe.py complete rust
+scripts/test/lsp_probe.py list rust
 ```
 
 ### LSP Server Crashes

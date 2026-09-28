@@ -126,8 +126,8 @@ bkmr lsp --no-interpolation
 The bkmr LSP server declares **no trigger characters** and only responds to a
 **manually-invoked** completion request (LSP `triggerKind = Invoked`). An
 automatic, as-you-type request that carries no completion context receives an
-empty list (the server logs `No completion context - skipping`, or
-`Ignoring automatic trigger` for a non-Invoked trigger kind). What this means per
+empty list (the server logs `Ignoring automatic trigger`, also for a request
+without context). What this means per
 client:
 
 - **nvim-cmp / blink.cmp**: these request with an `Invoked` context, so bkmr
@@ -150,14 +150,14 @@ expands the `${1:...}` / `$0` placeholders (see
 
 All commands are executed via `workspace/executeCommand`:
 
-| Command | Parameters | Returns | Description |
-|---------|------------|---------|-------------|
-| `bkmr.createSnippet` | `url` (required)<br>`title` (required)<br>`description` (optional)<br>`tags` (optional) | Created snippet | Creates new snippet with `_snip_` tag |
-| `bkmr.updateSnippet` | `id` (required)<br>`url` (optional)<br>`title` (optional)<br>`description` (optional)<br>`tags` (optional) | Updated snippet | Updates existing snippet |
-| `bkmr.getSnippet` | `id` (required) | Snippet data | Retrieves snippet by ID |
-| `bkmr.deleteSnippet` | `id` (required) | Success status | Deletes snippet |
-| `bkmr.listSnippets` | `language` (optional) | `{snippets: []}` | Lists snippets filtered by language (same tag aliases as completion; `universal` not included) |
-| `bkmr.insertFilepathComment` | Direct string URI | WorkspaceEdit | Inserts relative filepath as comment |
+| Command | Parameters | Example argument | Returns | Description |
+|---------|------------|------------------|---------|-------------|
+| `bkmr.createSnippet` | `url` (required)<br>`title` (required)<br>`description` (optional)<br>`tags` (optional) | `{"url": "console.log('test')", "title": "Log", "tags": ["js"]}` | Created snippet | Creates new snippet with `_snip_` tag |
+| `bkmr.updateSnippet` | `id` (required)<br>`url` (optional)<br>`title` (optional)<br>`description` (optional)<br>`tags` (optional) | `{"id": 123, "title": "Updated"}` | Updated snippet | Updates existing snippet |
+| `bkmr.getSnippet` | `id` (required) | `{"id": 123}` | Snippet data | Retrieves snippet by ID |
+| `bkmr.deleteSnippet` | `id` (required) | `{"id": 123}` | Success status | Deletes snippet |
+| `bkmr.listSnippets` | `language` (optional) | `{"language": "rust"}` | `{snippets: []}` | Lists snippets filtered by language (same tag aliases as completion; `universal` not included) |
+| `bkmr.insertFilepathComment` | Direct string URI | `"file:///path/to/file.rs"` | WorkspaceEdit | Inserts relative filepath as comment |
 
 **Example Command Usage:**
 ```json
@@ -637,12 +637,11 @@ bkmr search -t _snip_
 bkmr search -t _snip_,rust  # Language-specific
 ```
 
-**Test LSP server:**
+**Test LSP server** (from a bkmr checkout; the server expects `Content-Length`-framed
+JSON-RPC, so piping raw JSON with `echo` only returns a `Parse error`):
 ```bash
-# Basic connectivity test
-echo '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' | bkmr lsp
-
-# Should return JSON response with capabilities
+scripts/test/lsp_probe.py capabilities            # server starts and answers
+scripts/test/lsp_probe.py complete rust python    # what each languageId gets
 ```
 
 **Verify bkmr version:**
@@ -697,10 +696,10 @@ bkmr add 'content' python,_snip_ --title "Python Snippet"
 # Should match language ID (python, rust, javascript, etc.)
 ```
 
-3. **Check LSP language filtering:**
+3. **Check LSP language filtering** (from a bkmr checkout):
 ```bash
-# Test language-specific filtering
-python3 scripts/lsp/list_snippets.py --language rust --debug
+scripts/test/lsp_probe.py complete rust
+scripts/test/lsp_probe.py list rust
 ```
 
 ### Template Interpolation Issues
@@ -745,31 +744,15 @@ tail -f /tmp/bkmr-lsp.log
 
 **Common log messages:**
 - `Completion request for <uri>:<line>,<col>` - LSP client requesting completions
-- `No completion context - skipping` - request lacked an `Invoked` context (expected for automatic triggers)
+- `Ignoring automatic trigger - only manual completion supported` - request lacked an `Invoked` context (expected for automatic triggers)
 - `Document opened: <uri> (language: <lang>)` - filetype/language detection
 - `Returning N completion items for query: ...` - snippets being served
-- `Template rendering failed` - template syntax errors
+- `Template interpolation failed for bookmark <title>` - template error; raw content is served instead
 
 ### Testing LSP Commands
 
-Use the provided test scripts in `scripts/lsp/`:
-
-```bash
-# List all snippets
-python3 scripts/lsp/list_snippets.py
-
-# List by language
-python3 scripts/lsp/list_snippets.py --language rust --debug
-
-# Get specific snippet
-python3 scripts/lsp/get_snippet.py 123
-
-# Show available commands
-python3 scripts/lsp/show_commands.py
-
-# Test LSP client communication
-python3 scripts/lsp/test_lsp_client.py
-```
+Automated LSP tests, the `lsp_probe.py` debugging client and step-by-step manual testing
+in Neovim and IntelliJ are described in **[TESTING.md](https://github.com/sysid/bkmr/blob/main/TESTING.md)**.
 
 ### IntelliJ Plugin Issues
 
@@ -848,7 +831,7 @@ bkmr add '${VAR}' plain,_snip_ --title "Literal Variable"
 - **[bkmr-intellij-plugin](https://github.com/sysid/bkmr-intellij-plugin)** - JetBrains IDEs integration
 
 ### Testing and Development
-- **[LSP Test Scripts](https://github.com/sysid/bkmr/tree/main/scripts/lsp)** - Python scripts for testing LSP functionality
+- **[TESTING.md](https://github.com/sysid/bkmr/blob/main/TESTING.md)** - automated LSP tests, probe tool, manual editor testing
 - **[bkmr CLI](https://github.com/sysid/bkmr)** - Main bkmr project
 
 ### LSP Resources

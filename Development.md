@@ -135,94 +135,13 @@ bkmr follows **Clean Architecture** principles:
 
 ## Running Tests
 
-### Critical Testing Requirements
-
-**⚠️ MANDATORY**: All tests MUST run single-threaded
-
 ```bash
-# Primary test command (recommended)
-make test
-
-# Manual execution
-cargo test -- --test-threads=1
-
-# With output visible
-cargo test -- --test-threads=1 --nocapture
-
-# Specific test
-cargo test --lib test_name -- --test-threads=1 --nocapture
+make test        # all unit + integration tests, single-threaded (also runs in CI)
 ```
 
-### Why Single-Threaded?
-
-**Critical reasons:**
-1. **Database contention** - Tests share SQLite database file (`../db/bkmr.db`)
-2. **Lock prevention** - Eliminates SQLite lock conflicts during parallel access
-3. **Environment isolation** - Prevents race conditions in environment variable manipulation
-4. **Reliable execution** - Ensures consistent, deterministic test results
-
-**Without `--test-threads=1`:**
-- ❌ Random SQLite lock errors
-- ❌ Test flakiness
-- ❌ Intermittent CI failures
-- ❌ Race conditions in environment setup
-
-### Test Categories
-
-**Unit Tests** (`cargo test --lib`):
-```bash
-# Run only library tests
-env RUST_LOG=error BKMR_DB_URL=../db/bkmr.db cargo test --lib --manifest-path bkmr/Cargo.toml -- --test-threads=1
-```
-
-**Integration Tests** (`tests/` directory):
-```bash
-# Run integration tests
-cargo test --test '*' -- --test-threads=1
-```
-
-**Documentation Tests** (embedded in code):
-```bash
-# Included in cargo test
-# Tests example code in doc comments
-```
-
-### Test Infrastructure
-
-**TestServiceContainer** (`src/util/test_service_container.rs`):
-```rust
-// Modern dependency injection for tests
-let test_container = TestServiceContainer::new();
-let service = test_container.bookmark_service.clone();
-
-// Use service with explicit dependencies
-let bookmarks = service.get_all_bookmarks(None, None)?;
-```
-
-**Test Conventions:**
-- **Naming**: `given_X_when_Y_then_Z()` pattern
-- **Structure**: Arrange/Act/Assert
-- **Environment**: Use EnvGuard for variable isolation
-- **Services**: Obtain via TestServiceContainer
-
-### Running Test Suites
-
-**Quick tests (library only):**
-```bash
-make test-lib
-# Or
-env RUST_LOG=error BKMR_DB_URL=../db/bkmr.db cargo test --lib --manifest-path bkmr/Cargo.toml -- --test-threads=1 --quiet
-```
-
-**Full test suite:**
-```bash
-make test
-```
-
-**With debug output:**
-```bash
-RUST_LOG=debug cargo test -- --test-threads=1 --nocapture 2>&1 | tee test-output.log
-```
+Everything else — why tests must run single-threaded, test layout and conventions,
+ignored tests, scenario suites (hsearch), fixtures and manual editor testing — is in
+**[TESTING.md](https://github.com/sysid/bkmr/blob/main/TESTING.md)**, the single source for testing.
 
 ## Development Commands
 
@@ -231,11 +150,12 @@ RUST_LOG=debug cargo test -- --test-threads=1 --nocapture 2>&1 | tee test-output
 ```bash
 # Build
 make build              # Build release version
-make                    # Same as 'make build'
+make                    # List all targets (help)
 
-# Testing
-make test               # Run all tests (single-threaded)
-make test-lib           # Run only library tests
+# Testing (see TESTING.md)
+make test               # L1: unit + integration tests (single-threaded)
+make test-scenarios     # L2: hsearch scenario checks
+make test-env           # L3: seed a throwaway DB for manual editor testing
 
 # Code Quality
 make format             # Format code with cargo fmt
@@ -244,9 +164,6 @@ make lint               # Run clippy linter with auto-fix
 # Maintenance
 make clean              # Clean build artifacts
 make install            # Install to ~/bin/ with version suffix
-
-# Database
-make create-test-db     # Create test database
 ```
 
 ### Manual Commands
@@ -319,63 +236,14 @@ diesel migration revert
 
 ### Test Database
 
-**Reset test database:**
-```bash
-# Remove existing
-rm -f ../db/bkmr.db
-
-# Create fresh
-./target/debug/bkmr create-db ../db/bkmr.db
-
-# Run migrations (automatic on first access)
-./target/debug/bkmr search ""
-```
+`make test` deletes and recreates `db/bkmr.db`; see [TESTING.md](https://github.com/sysid/bkmr/blob/main/TESTING.md).
 
 ## Debugging
 
 ### Debug Logging
 
-**Enable debug output** — the binary's log level comes from the `-d` flag count.
-`cargo run` and the compiled binary **ignore `RUST_LOG`** (it is honored only under
-`cargo test`, whose harness reads it via `EnvFilter`).
-
-```bash
-# -d=info, -dd=debug, -ddd=trace (single GLOBAL level)
-cargo run -- -d search "test"     # info
-cargo run -- -dd search "test"    # debug
-cargo run -- -ddd search "test"   # trace (very verbose)
-
-# Save logs to file
-cargo run -- -dd search "test" 2>/tmp/bkmr-debug.log
-```
-
-The `-d` flag sets one global level — the binary has **no per-module filtering**.
-To focus on a component, pipe to `grep` (see [Common Debug Scenarios](#common-debug-scenarios)).
-Per-module filters like `RUST_LOG=bkmr::lsp=debug` work only under `cargo test`.
-
-### Testing LSP
-
-**Test LSP server:**
-```bash
-# Start LSP in debug mode (-dd; the binary ignores RUST_LOG)
-./target/debug/bkmr -dd lsp 2>/tmp/bkmr-lsp.log
-
-# In another terminal, watch logs
-tail -f /tmp/bkmr-lsp.log
-
-# Use Python test scripts
-python3 scripts/lsp/list_snippets.py --debug
-python3 scripts/lsp/get_snippet.py 123
-python3 scripts/lsp/test_lsp_client.py
-```
-
-**Test basic LSP connectivity:**
-```bash
-# Echo initialize request
-echo '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' | ./target/debug/bkmr lsp
-
-# Should return JSON with capabilities
-```
+Log level comes only from `-d` / `-dd` / `-ddd`; the binary ignores `RUST_LOG`. Details,
+including LSP server logs, in [TESTING.md › Debug logging](https://github.com/sysid/bkmr/blob/main/TESTING.md#debug-logging).
 
 ### Common Debug Scenarios
 
@@ -693,23 +561,15 @@ impl From<DomainError> for ApplicationError {
 - Sync bkmr services wrapped in `spawn_blocking`
 
 **Key Files:**
-- `src/lsp/server.rs` - LSP backend implementation
+- `src/lsp/backend.rs` - LSP backend implementation
 - `src/lsp/services/` - LSP-specific services
 - `src/lsp/domain/` - Language registry and mappings
 
 ### Testing Philosophy
 
-**Principles:**
-- Test behavior, not implementation
-- Use dependency injection for mockability
-- Single-threaded execution for reliability
-- Arrange/Act/Assert structure
-
-**Test Categories:**
-- Unit tests for business logic
-- Integration tests for CLI commands
-- LSP tests with Python scripts
-- Documentation tests for examples
+See [TESTING.md](https://github.com/sysid/bkmr/blob/main/TESTING.md): tests are specifications (`given_X_when_Y_then_Z`, Arrange/Act/Assert),
+dependencies are injected via `TestServiceContainer`, the LSP server is tested black-box
+over stdio.
 
 ### Performance Considerations
 
