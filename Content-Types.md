@@ -182,6 +182,7 @@ bkmr add "~/documents/project-specs.md" specifications --type md
 
 **Features:**
 - Interactive TOC sidebar with hierarchical navigation (H1-H3)
+- Footer with bookmark metadata: ID, tags, created, updated, last accessed, access count, source file (not shown for `bkmr open --file`)
 - Syntax highlighting, MathJax for LaTeX formulas
 - Dark mode support (inherits system theme)
 - No template processing (avoids conflicts with markdown `{%}` syntax)
