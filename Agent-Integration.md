@@ -106,7 +106,7 @@ The `_mem_` system tag marks bookmarks as agent memory. When opened, these bookm
 | `title` | Searchable title | "Production database connection details" |
 | `tags` | Classification + topics | `fact,infrastructure,database` |
 
-System tag `_mem_` is added automatically with `-t mem`. Embeddings are computed from content + title + visible tags, so descriptive titles and tags improve semantic search recall.
+System tag `_mem_` is added automatically with `-t mem`. Embeddings are computed from content + title + visible tags, so descriptive titles and tags improve semantic search recall. Memories are always embedded by default; `--no-embed` is overridden with a warning (see [Embedding Policy](Configuration#embedding-policy)).
 
 ### Store a Memory
 

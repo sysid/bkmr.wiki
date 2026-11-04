@@ -251,9 +251,26 @@ First use downloads the embedding model (~500MB depending on model, one-time). C
 
 ### Managing Embeddings
 
-All new bookmarks are embeddable by default. Use `--no-embed` to opt out.
+New bookmarks are embedded by default, except when `[embeddings.policy]` in the [configuration](Configuration#embedding-policy) says otherwise. Each bookmark type has a mode:
+
+| Mode | New bookmark | `--embed` / `--no-embed` |
+|------|--------------|--------------------------|
+| `on` | embedded | both honoured |
+| `off` | not embedded | both honoured |
+| `always` | embedded | `--no-embed` is overridden with a warning |
+
+Defaults: `_mem_` is `always`, everything else is `on`.
+
+Precedence: `always` > explicit request (flag, or the `EMBEDDABLE` value saved in the editor) > mode. The type is taken from the final tags, so `_snip_` given as a plain tag counts too.
 
 ```bash
+# Decide for a new bookmark, overriding the mode
+bkmr add 'echo hi' shell -t snip --embed
+bkmr add 'echo hi' shell -t snip --no-embed
+
+# In the editor, the EMBEDDABLE section shows the effective value; what you save is stored
+bkmr add --edit -t snip
+
 # Enable/disable embedding on existing bookmarks
 bkmr update 123 --embed
 bkmr update 123 --no-embed
@@ -267,8 +284,22 @@ bkmr backfill --force
 # Preview what would be backfilled
 bkmr backfill --dry-run
 
-# Check embedding status
+# Check embedding status and the effective policy
 bkmr info
+```
+
+Clones keep the setting of their source. `import-files --update` keeps the setting of existing bookmarks; `--embed` and `--no-embed` apply to new files only.
+
+**Changing the policy does not touch existing bookmarks**, except that `always` applies on their next write. To apply a change to existing bookmarks:
+
+```bash
+# Remove embeddings from all snippets after setting _snip_ = "off"
+ids=$(bkmr search -t _snip_ --json --np | jq -r 'map(.id) | join(",")')
+bkmr update "$ids" --no-embed
+
+# Embed memories that were stored without an embedding
+ids=$(bkmr search -t _mem_ --json --np | jq -r 'map(select(.embeddable | not).id) | join(",")')
+[ -n "$ids" ] && bkmr update "$ids" --embed
 ```
 
 ### Embedding Models
@@ -369,22 +400,26 @@ Query: "containerized application security"
 - Documents appearing in **only one** list still appear, ranked by their single-engine score
 - The constant `k=60` dampens the effect of rank position, preventing top-ranked results from dominating
 
-### FTS5 Syntax in Hybrid Search
+### Query Text Is Literal in Hybrid Search
 
-The query is passed verbatim to both engines. **FTS5 syntax works fully for the FTS side** — boolean operators, phrase matching, column filters, and prefix search all apply:
+`hsearch` treats the query as plain text. On the FTS side every whitespace-separated term is quoted, so technical terms match as written instead of failing as FTS5 syntax:
 
 ```bash
-# Boolean operators work for FTS ranking
-bkmr hsearch "docker AND security"
-
-# Phrase matching
-bkmr hsearch '"single-page application"'
-
-# Prefix search
-bkmr hsearch "deploy*"
+bkmr hsearch "c++ templates"        # no "syntax error near +"
+bkmr hsearch "node.js foo-bar"      # no "no such column: bar"
 ```
 
-**Important:** The semantic engine receives the same raw query string and simply embeds it as plain text. FTS5 operators like `AND`, `OR`, `NOT` are treated as ordinary words by the embedding model — they don't affect semantic search behavior. This is by design: RRF fusion is tolerant of one engine returning weaker results. When FTS5 syntax produces precise keyword matches, those results dominate the fusion. When the semantic engine returns less relevant results (because the query contains structural operators), those results rank low and contribute little to the final score.
+Terms are combined with implicit AND. The semantic engine embeds the original, unquoted query.
+
+FTS5 power syntax — boolean operators, phrase matching, column filters, prefix search (`deploy*`) — is not interpreted by `hsearch`. Use `search` for it:
+
+```bash
+bkmr search "docker AND security"
+bkmr search '"single-page application"'
+bkmr search "deploy*"
+```
+
+Why: in hybrid mode the same text is also embedded, where operators like `NOT oauth` would pull semantic results *towards* oauth. Keeping `hsearch` literal makes both engines search for the same thing.
 
 ### When to Use Which Search
 

@@ -59,6 +59,11 @@ interactive = true  # Enable interactive editing before execution
 model = "NomicEmbedTextV15"  # 768 dims, good default
 # Other options: AllMiniLML6V2 (384), BGESmallENV15 (384), BGEM3 (1024)
 
+# Whether new bookmarks are embedded, per type (see "Embedding Policy" below)
+[embeddings.policy]
+_snip_ = "off"
+_mem_ = "always"
+
 # Base paths for portable file imports
 [base_paths]
 SCRIPTS_HOME = "$HOME/scripts"
@@ -80,6 +85,8 @@ bkmr --config ~/work/bkmr-config.toml search python
 alias work-bkmr='bkmr --config ~/work/bkmr-config.toml'
 work-bkmr search project
 ```
+
+A config file that exists but cannot be read or parsed, including a mistyped `[embeddings.policy]` key or mode, is an error: bkmr names the file and exits instead of continuing with defaults, which would mean another database. `bkmr --generate-config` still works in that case. A file given with `--config` that does not exist only logs a warning.
 
 ## Environment Variables
 
@@ -251,6 +258,24 @@ Interactive mode automatically detects your preferred bindings:
 2. `.inputrc` file for readline settings
 3. `set -o vi` / `set -o emacs` in bash
 4. Defaults to emacs bindings
+
+## Embedding Policy
+
+`[embeddings.policy]` decides whether a bookmark is embedded for semantic search, per bookmark type.
+
+| Mode | New bookmark | Explicit request |
+|------|--------------|------------------|
+| `on` | embedded | honoured |
+| `off` | not embedded | honoured |
+| `always` | embedded | a request to disable it is overridden with a warning |
+
+| Key | Applies to | Default |
+|-----|-----------|---------|
+| `uri` | bookmarks without a known system tag | `on` |
+| `_snip_`, `_imported_`, `_shell_`, `_md_`, `_env_` | that type | `on` |
+| `_mem_` | agent memories | `always` |
+
+Listed keys override the default; the others keep it. `bkmr info` prints the effective policy. See [Managing Embeddings](Search-and-Discovery#managing-embeddings) for the flags, the editor and how to apply a change to existing bookmarks.
 
 ## Base Paths Configuration
 
