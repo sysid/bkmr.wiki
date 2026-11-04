@@ -49,9 +49,18 @@ Outputs structured JSON instead of human-formatted text. Available on `search`, 
   "access_count": 5,
   "created_at": "2026-01-15T10:30:00+00:00",
   "updated_at": "2026-03-20T14:00:00+00:00",
-  "accessed_at": "2026-04-05T12:00:00+00:00"
+  "accessed_at": "2026-04-05T12:00:00+00:00",
+  "opener": null,
+  "embeddable": true,
+  "has_embedding": true,
+  "content_hash": "14e222bb2bade5244dd542e8bdcb315a",
+  "file_path": null,
+  "file_mtime": null,
+  "file_hash": null
 }
 ```
+
+`show --json` returns the same fields. `has_embedding` is `null` if the embedding lookup failed. `access_count` and `accessed_at` in `show --json` exclude the current `show`.
 
 **`hsearch --json` fields** (includes relevance score, tags as comma-string):
 ```json
@@ -336,7 +345,14 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "access_count": 5,                                 // integer
     "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
     "updated_at": "2026-03-20T14:00:00+00:00",        // ISO 8601 datetime
-    "accessed_at": "2026-04-05T12:00:00+00:00"         // ISO 8601 datetime
+    "accessed_at": "2026-04-05T12:00:00+00:00",        // ISO 8601 datetime or null
+    "opener": null,                                    // string or null, custom open command
+    "embeddable": true,                                // boolean
+    "has_embedding": true,                             // boolean, null if the lookup failed
+    "content_hash": "14e222bb2bade5244dd542e8bdcb315a", // hex string or null
+    "file_path": null,                                 // string or null, source file
+    "file_mtime": null,                                // ISO 8601 datetime or null
+    "file_hash": null                                  // string or null
   }
 ]
 ```

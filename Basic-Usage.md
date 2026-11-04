@@ -598,6 +598,12 @@ bkmr show 42,43,44
 bkmr show --json 42
 ```
 
+The detailed output lists all metadata: content, description (colored, to set it apart from the content), opener, access count, last accessed, created, updated, embeddable, embedding status, content hash, default action and source file.
+
+`show` counts as an access, but reports the state before it: access count and last accessed exclude the current `show`. The same applies to `--json`, which includes the same metadata.
+
+Output is colored only on a terminal: piped output and `--no-color` / `NO_COLOR` contain no escape codes.
+
 ### Clone a Bookmark
 
 ```bash

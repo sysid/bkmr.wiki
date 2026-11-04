@@ -270,8 +270,8 @@ bkmr search --fzf
 
 1. **Verify system tag:**
 ```bash
-# Check bookmark has correct system tag
-bkmr show <id> | grep Tags
+# Check bookmark has correct system tag (tags are in the first line, in brackets)
+bkmr show <id> | head -1
 
 # Should include: _snip_, _shell_, _md_, _env_, or _imported_
 ```
