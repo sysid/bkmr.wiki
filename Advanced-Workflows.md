@@ -450,7 +450,7 @@ Develop a consistent tagging strategy:
 - `active`, `archived`, `needs-review`, `deprecated`
 
 **5. Content Type** - Handled automatically by system tags:
-- `_snip_`, `_shell_`, `_md_`, `_env_`, `_imported_`
+- `_snip_`, `_shell_`, `_md_`, `_env_`, `_imported_`, `_mem_`
 
 ### Balancing Tag Specificity
 

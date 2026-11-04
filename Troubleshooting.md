@@ -273,7 +273,7 @@ bkmr search --fzf
 # Check bookmark has correct system tag (tags are in the first line, in brackets)
 bkmr show <id> | head -1
 
-# Should include: _snip_, _shell_, _md_, _env_, or _imported_
+# Should include: _snip_, _shell_, _md_, _env_, _imported_, or _mem_
 ```
 
 2. **Add missing system tag:**
@@ -293,6 +293,20 @@ bkmr open <id>
 # Enable debug logging
 bkmr -d open <id>
 bkmr -d -d open <id>  # More verbose
+```
+
+### Several System Tags on a Bookmark
+
+**Problem:** A write fails with `Bookmark may have at most one system tag, found: ...`
+
+Either the change would add a second system tag, or the bookmark already has two because an older version stored it that way. Such a bookmark can still be opened, but other changes fail until the extra tag is removed.
+
+```bash
+# Remove the tag that does not apply
+bkmr update -n _md_ <id>
+
+# Find all affected bookmarks (query from the bkmr repository)
+sqlite3 "$BKMR_DB_URL" < sql/find_systemtag_violation.sql
 ```
 
 ### Clipboard Issues
@@ -782,6 +796,12 @@ scripts/test/lsp_probe.py complete rust
 scripts/test/lsp_probe.py list rust
 ```
 
+### LSP Server Does Not Start
+
+**Problem:** The editor reports that the server failed to start or exited
+
+Run any command in a terminal to see the error, for example `bkmr info`. The most common cause is an [invalid config file](#invalid-config-file).
+
 ### LSP Server Crashes
 
 **Problem:** LSP server stops responding
@@ -821,39 +841,43 @@ pkill -f "bkmr lsp"
 
 ## Configuration Issues
 
-### Config File Not Loaded
+### Invalid Config File
 
-**Problem:** Configuration file settings not applied
+**Problem:** bkmr exits with code 64 and `Invalid config file` or `Cannot read config file`. An editor may only report that the LSP server failed to start.
 
-**Debugging:**
+bkmr stops instead of falling back to the defaults, which would silently open another database. The message names the file and the line.
 
-1. **Check file location:**
-```bash
-# Default location
-ls -la ~/.config/bkmr/config.toml
+Common mistakes:
 
-# Verify syntax
-bkmr --generate-config > /tmp/test.toml
-diff ~/.config/bkmr/config.toml /tmp/test.toml
-```
-
-2. **Check TOML syntax:**
-```bash
-# Common syntax errors
+```toml
 [fzf_opts]
 height = "70%"     # Correct: quoted string
-height = 70%       # Wrong: not quoted
+# height = 70%     # Wrong: not quoted
 
 [shell_opts]
 interactive = true # Correct: boolean
-interactive = "true" # Wrong: string (should be boolean)
+# interactive = "true"  # Wrong: string
+
+[embeddings.policy]
+_snip_ = "off"     # Correct: on, off or always
+# _snip_ = "offf"  # Wrong: unknown mode
+# _snipp_ = "off"  # Wrong: unknown key
 ```
 
-3. **Test with --config flag:**
+To start over, move the file aside, generate a new one and copy your settings back, including `db_url` if you set it:
+
 ```bash
-# Use explicit config file
-bkmr --config ~/.config/bkmr/config.toml search "test"
+mv ~/.config/bkmr/config.toml ~/.config/bkmr/config.toml.bak
+bkmr --generate-config > ~/.config/bkmr/config.toml
 ```
+
+### Config File Not Applied
+
+**Problem:** No error, but settings have no effect
+
+1. **Check which file is used:** `bkmr info` prints the config file, its source and the database.
+2. **Check for overrides:** `--db` and environment variables such as `BKMR_DB_URL` take precedence over the file.
+3. **Check the path:** a file given with `--config` that does not exist only logs a warning, and bkmr continues with the regular config lookup.
 
 ### Environment Variables Not Working
 

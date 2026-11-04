@@ -43,12 +43,13 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr sem-search <query>` | Semantic search (local, offline) |
 | `bkmr open <id>` | Open/execute bookmark |
 | `bkmr edit <id>` | Edit bookmark (smart editing) |
-| `bkmr update <id>` | Update tags or custom opener |
+| `bkmr update <id>` | Change tags, title, description, content, opener or embedding |
 | `bkmr show <id>` | Show bookmark details |
 | `bkmr delete <id>` | Delete bookmark |
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config and embedding status |
+| `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones |
 | `bkmr load-json <file>` | Import bookmarks from JSON array |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |

@@ -251,17 +251,7 @@ First use downloads the embedding model (~500MB depending on model, one-time). C
 
 ### Managing Embeddings
 
-New bookmarks are embedded by default, except when `[embeddings.policy]` in the [configuration](Configuration#embedding-policy) says otherwise. Each bookmark type has a mode:
-
-| Mode | New bookmark | `--embed` / `--no-embed` |
-|------|--------------|--------------------------|
-| `on` | embedded | both honoured |
-| `off` | not embedded | both honoured |
-| `always` | embedded | `--no-embed` is overridden with a warning |
-
-Defaults: `_mem_` is `always`, everything else is `on`.
-
-Precedence: `always` > explicit request (flag, or the `EMBEDDABLE` value saved in the editor) > mode. The type is taken from the final tags, so `_snip_` given as a plain tag counts too.
+Whether a bookmark is embedded depends on its type and on any explicit request. New bookmarks are embedded unless the [embedding policy](Configuration#embedding-policy) says otherwise.
 
 ```bash
 # Decide for a new bookmark, overriding the mode
@@ -284,9 +274,17 @@ bkmr backfill --force
 # Preview what would be backfilled
 bkmr backfill --dry-run
 
+# Remove vectors of non-embeddable bookmarks, without re-embedding anything
+bkmr backfill --prune
+
+# Preview what would be removed
+bkmr backfill --prune --dry-run
+
 # Check embedding status and the effective policy
 bkmr info
 ```
+
+**Stale vectors:** versions before 7.9.0 kept the vector when embedding was disabled, so such a bookmark can still appear in semantic and hybrid search. `bkmr backfill --prune` removes those vectors, and any whose bookmark no longer exists. Unlike `--force`, it does not re-embed anything.
 
 Clones keep the setting of their source. `import-files --update` keeps the setting of existing bookmarks; `--embed` and `--no-embed` apply to new files only.
 

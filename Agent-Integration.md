@@ -27,7 +27,7 @@ Every human command has a programmatic equivalent:
 | Search | `bkmr search --fzf` | `bkmr search --json --np` |
 | Hybrid search | `bkmr hsearch "query"` | `bkmr hsearch "query" --json --np` |
 | Get content | `bkmr open <id>` | `bkmr open <id> --stdout` |
-| Store memory | `bkmr add -e` (editor opens) | `bkmr add "content" tags --title "..." -t mem --no-web` |
+| Store memory | `bkmr add -e` (editor opens) | `bkmr add 'content' tags --title '...' -t mem --no-web` |
 | View details | `bkmr show <id>` | `bkmr show <id> --json` |
 | Bulk import | `bkmr import-files ~/docs/` | `bkmr load-json bookmarks.json` |
 | Update fields | `bkmr edit <id>` (editor opens) | `bkmr update --title "..." --url "..." -d "..." <id>` |
@@ -111,7 +111,16 @@ System tag `_mem_` is added automatically with `-t mem`. Embeddings are computed
 ### Store a Memory
 
 ```bash
-bkmr add "CONTENT" "CLASSIFICATION,TOPIC_TAGS" --title "TITLE" -t mem --no-web
+bkmr add 'CONTENT' 'CLASSIFICATION,TOPIC_TAGS' --title 'TITLE' -t mem --no-web
+```
+
+**Never put content in double quotes.** The shell expands `$VAR` and runs backticks before bkmr sees the text, which corrupts the memory and executes the embedded commands. For content with apostrophes or several lines, use a quoted heredoc:
+
+```bash
+bkmr add "$(cat <<'EOF'
+Don't run `make bump-patch` unasked: it also tags and pushes.
+EOF
+)" 'gotcha,release' --title 'make bump-patch pushes a tag' -t mem --no-web
 ```
 
 **Examples:**
@@ -119,23 +128,23 @@ bkmr add "CONTENT" "CLASSIFICATION,TOPIC_TAGS" --title "TITLE" -t mem --no-web
 ```bash
 # A fact about infrastructure
 bkmr add \
-  "Production PostgreSQL 15 on db-prod-1.internal:5433. Pool max 50." \
-  "fact,infrastructure,database" \
-  --title "Production database connection details" \
+  'Production PostgreSQL 15 on db-prod-1.internal:5433. Pool max 50.' \
+  'fact,infrastructure,database' \
+  --title 'Production database connection details' \
   -t mem --no-web
 
 # A gotcha that bit you
 bkmr add \
-  "Tests MUST run with --test-threads=1. SQLite locks cause SQLITE_BUSY errors." \
-  "gotcha,testing,sqlite" \
-  --title "bkmr tests require single-threaded execution" \
+  'Tests MUST run with --test-threads=1. SQLite locks cause SQLITE_BUSY errors.' \
+  'gotcha,testing,sqlite' \
+  --title 'bkmr tests require single-threaded execution' \
   -t mem --no-web
 
 # A user preference
 bkmr add \
-  "User prefers pytest over unittest. Always use fixtures." \
-  "preference,testing,python" \
-  --title "Python testing conventions" \
+  'User prefers pytest over unittest. Always use fixtures.' \
+  'preference,testing,python' \
+  --title 'Python testing conventions' \
   -t mem --no-web
 ```
 
@@ -204,8 +213,8 @@ before doing any work            architectural decisions        learnings
 bkmr hsearch "<task>"            bkmr hsearch "<topic>"         bkmr hsearch "<learning>"
   -t _mem_ --json --np             -t _mem_ -n gotcha             -t _mem_ --json --np -l 3
   -l 10                            --json --np                  # If no duplicate:
-                                                                bkmr add "..." "class,topics"
-                                                                  --title "..." -t mem --no-web
+                                                                bkmr add '...' 'class,topics'
+                                                                  --title '...' -t mem --no-web
 ```
 
 ### What NOT to Store
@@ -273,7 +282,7 @@ bkmr hsearch "<project> <task>" -t _mem_ --json --np -l 10
 bkmr hsearch "<topic>" -t _mem_ -n gotcha --json --np
 
 # At session end — persist learnings
-bkmr add "what I learned" "classification,topics" --title "title" -t mem --no-web
+bkmr add 'what I learned' 'classification,topics' --title 'title' -t mem --no-web
 ```
 
 This pattern works with any agent framework that can execute shell commands and parse JSON.
@@ -307,7 +316,7 @@ bkmr's CLI maps naturally to MCP tool definitions. A minimal MCP server would ex
 
 | MCP Tool | bkmr Command |
 |----------|-------------|
-| `memory_store` | `bkmr add "..." "..." --title "..." -t mem --no-web` |
+| `memory_store` | `bkmr add '...' '...' --title '...' -t mem --no-web` |
 | `memory_search` | `bkmr hsearch "..." -t _mem_ --json --np` |
 | `memory_get` | `bkmr open <id> --stdout` |
 | `bookmark_search` | `bkmr search --json --np` |

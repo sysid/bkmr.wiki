@@ -67,13 +67,11 @@ Special tags that determine how bkmr handles content:
 | `_mem_` | Agent memory | Display content to stdout |
 
 **Rules:**
-- A bookmark can have **at most one** system tag. Adding a system tag replaces any existing one.
-- System tags are enforced at the domain level — attempting to set two system tags raises an error.
+- A bookmark can have **at most one** system tag. Adding a second one is an error; it does not replace the first. To change the type, remove the old tag and add the new one.
+- Every write enforces this. See [Several System Tags on a Bookmark](Troubleshooting#several-system-tags-on-a-bookmark) for rows stored by older versions.
 
 **Automatic assignment:**
-- Added with `--type snip` → Gets `_snip_` tag
-- Added with `--type shell` → Gets `_shell_` tag
-- Added with `-t mem` → Gets `_mem_` tag
+- `bkmr add --type` sets the tag. It accepts `uri` (default, no system tag), `snip`, `text`, `shell`, `md`, `env` and `mem`; any other value is rejected.
 - Imported `.md` files → Get `_md_` tag
 
 **Agent Memory (`_mem_`)**: Bookmarks tagged `_mem_` print their content to stdout when opened — no browser, no clipboard. Combined with `--json` and `--np` flags, this creates a complete read/write memory interface for AI agents. See [Agent Integration](Agent-Integration) for patterns.

@@ -122,6 +122,8 @@ bkmr handles upgrades automatically:
 cargo install bkmr --force   # or: pip install --upgrade bkmr / brew upgrade bkmr
 ```
 
+Since 7.9.0, a config file bkmr cannot read or parse stops it instead of being ignored, so an old mistake can surface after upgrading. See [Invalid Config File](Troubleshooting#invalid-config-file).
+
 ## For AI Agents
 
 If you are integrating bkmr with an AI agent, see **[Agent Integration](Agent-Integration)** for JSON output, memory patterns, and bulk import.

@@ -275,6 +275,8 @@ Interactive mode automatically detects your preferred bindings:
 | `_snip_`, `_imported_`, `_shell_`, `_md_`, `_env_` | that type | `on` |
 | `_mem_` | agent memories | `always` |
 
+Precedence: `always` > explicit request (`--embed`, `--no-embed`, or the `EMBEDDABLE` value saved in the editor) > mode. The type is taken from the final tags, so `_snip_` given as a plain tag counts too.
+
 Listed keys override the default; the others keep it. `bkmr info` prints the effective policy. See [Managing Embeddings](Search-and-Discovery#managing-embeddings) for the flags, the editor and how to apply a change to existing bookmarks.
 
 ## Base Paths Configuration
