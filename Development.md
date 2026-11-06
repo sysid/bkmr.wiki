@@ -1,6 +1,6 @@
 # Development
 
-This guide covers development setup, testing, contributing, and the technical architecture of bkmr for developers who want to contribute or understand the codebase.
+This guide covers development setup, testing, and the technical architecture of bkmr for developers who want to contribute or understand the codebase.
 
 ## Overview
 
@@ -18,8 +18,7 @@ bkmr is built with:
 ### Prerequisites
 
 **Required:**
-- Rust 1.70+ (latest stable recommended)
-- SQLite 3.35+
+- Stable Rust
 - Git
 
 **Optional (for full development):**
@@ -267,210 +266,7 @@ cargo run -- -dd search "test" 2>&1 | grep -i database
 
 ## Contributing
 
-### Before Starting
-
-1. **Check existing issues**: Look for similar feature requests or bug reports
-2. **Open discussion**: For significant changes, open an issue first
-3. **Read architecture**: Understand Clean Architecture principles
-4. **Run tests**: Ensure existing tests pass
-
-### Development Workflow
-
-**1. Create feature branch:**
-```bash
-git checkout -b feature/your-feature-name
-# or
-git checkout -b fix/your-bug-fix
-```
-
-**2. Make changes:**
-- Write code following Rust conventions
-- Add tests for new functionality
-- Update documentation
-- Run tests frequently
-
-**3. Test thoroughly:**
-```bash
-# Format code
-make format
-
-# Run linter
-make lint
-
-# Run all tests (CRITICAL)
-make test
-
-# All tests must pass before committing
-```
-
-**4. Commit changes:**
-```bash
-# Write clear commit messages
-git commit -m "Add: New feature description"
-git commit -m "Fix: Bug description"
-git commit -m "Docs: Documentation update"
-```
-
-**5. Push and create PR:**
-```bash
-git push origin feature/your-feature-name
-
-# Create pull request on GitHub
-# Fill in PR template with:
-# - Description of changes
-# - Related issues
-# - Testing performed
-```
-
-### Code Style Guidelines
-
-**Rust Conventions:**
-- Follow `rustfmt` formatting (run `make format`)
-- Use snake_case for functions and variables
-- Use PascalCase for types and traits
-- Add documentation comments for public APIs
-- Use `thiserror` for error types
-- Prefer `Result<T>` over panics
-
-**Error Handling:**
-```rust
-// Good: Propagate errors with context
-let bookmark = repository.get_bookmark(id)
-    .context("Failed to retrieve bookmark")?;
-
-// Good: Descriptive error messages
-return Err(DomainError::NotFound(format!("Bookmark {} not found", id)));
-
-// Avoid: Generic errors
-return Err(DomainError::Unknown);
-```
-
-**Dependency Injection:**
-```rust
-// Good: Explicit dependencies via constructor
-pub struct BookmarkServiceImpl {
-    repository: Arc<dyn BookmarkRepository>,
-    embedder: Arc<dyn Embedder>,
-}
-
-impl BookmarkServiceImpl {
-    pub fn new(
-        repository: Arc<dyn BookmarkRepository>,
-        embedder: Arc<dyn Embedder>,
-    ) -> Arc<dyn BookmarkService> {
-        Arc::new(Self { repository, embedder })
-    }
-}
-
-// Avoid: Global state or factory methods
-// These patterns have been completely eliminated
-```
-
-**Testing:**
-```rust
-// Good: Clear test names and structure
-#[test]
-fn given_valid_url_when_adding_bookmark_then_succeeds() {
-    // Arrange
-    let test_container = TestServiceContainer::new();
-    let service = test_container.bookmark_service.clone();
-
-    // Act
-    let result = service.add_bookmark(
-        "https://example.com",
-        &["test"],
-        Some("Test Bookmark"),
-        None,
-        false,
-    );
-
-    // Assert
-    assert!(result.is_ok());
-}
-```
-
-### Documentation
-
-**Code Documentation:**
-```rust
-/// Retrieves a bookmark by its ID.
-///
-/// # Arguments
-/// * `id` - The unique identifier of the bookmark
-///
-/// # Returns
-/// Returns the bookmark if found, or an error if not found or inaccessible.
-///
-/// # Errors
-/// * `DomainError::NotFound` - Bookmark with given ID doesn't exist
-/// * `DomainError::DatabaseError` - Database access failed
-pub fn get_bookmark(&self, id: i32) -> DomainResult<Bookmark> {
-    // Implementation
-}
-```
-
-**Wiki Documentation:**
-- Update wiki pages for user-facing changes
-- Add examples for new features
-- Update troubleshooting for new issues
-- Keep documentation in sync with code
-
-### Pull Request Guidelines
-
-**PR Description Should Include:**
-- Clear description of changes
-- Motivation and context
-- Related issues (closes #123)
-- Breaking changes (if any)
-- Testing performed
-
-**Before Submitting:**
-- ✅ All tests pass (`make test`)
-- ✅ Code formatted (`make format`)
-- ✅ No clippy warnings (`make lint`)
-- ✅ Documentation updated
-- ✅ Commit messages are clear
-
-**Review Process:**
-1. Automated CI checks must pass
-2. Code review by maintainers
-3. Address feedback
-4. Final approval and merge
-
-## Release Process
-
-### Version Numbers
-
-Follow Semantic Versioning (SemVer):
-- **Major**: Breaking changes (e.g., 4.0.0 → 5.0.0)
-- **Minor**: New features, backward compatible (e.g., 4.31.0 → 4.32.0)
-- **Patch**: Bug fixes (e.g., 4.31.0 → 4.31.1)
-
-### Release Checklist
-
-**1. Prepare release:**
-- Update CHANGELOG.md
-- Update version in Cargo.toml
-- Run full test suite
-- Test on multiple platforms
-
-**2. Create release:**
-```bash
-# Tag version
-git tag -a v4.32.0 -m "Release 4.32.0"
-git push origin v4.32.0
-
-# GitHub Actions handles:
-# - Building binaries
-# - Publishing to crates.io
-# - Creating GitHub release
-# - Building Python wheels
-```
-
-**3. Verify release:**
-- Check crates.io publication
-- Verify GitHub release artifacts
-- Test installation from crates.io
+See [CONTRIBUTING.md](https://github.com/sysid/bkmr/blob/main/CONTRIBUTING.md) for setup, workflow and the release process.
 
 ## Architecture Details
 
@@ -527,28 +323,7 @@ Infrastructure
 
 ### Error Handling Strategy
 
-**Layer-Specific Errors:**
-- `DomainError` - Business rule violations
-- `ApplicationError` - Use case failures
-- `InfrastructureError` - External system errors
-- `CliError` - User interface errors
-
-**Error Conversion:**
-```rust
-// Infrastructure → Domain
-impl From<diesel::result::Error> for DomainError {
-    fn from(err: diesel::result::Error) -> Self {
-        DomainError::DatabaseError(err.to_string())
-    }
-}
-
-// Domain → Application
-impl From<DomainError> for ApplicationError {
-    fn from(err: DomainError) -> Self {
-        ApplicationError::DomainError(err)
-    }
-}
-```
+See [ERROR_HANDLING.md](https://github.com/sysid/bkmr/blob/main/ERROR_HANDLING.md) for the error types, rules and exit codes.
 
 ## Advanced Topics
 

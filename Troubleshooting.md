@@ -444,6 +444,17 @@ export BKMR_SHELL_INTERACTIVE=true
 interactive = true
 ```
 
+### Editor Fails Inside `source <(...)`
+
+**Problem:** With `source <(bkmr edit 1)`, vim warns `Output is not to a terminal` and draws nothing on screen, and after you quit the shell reports `command not found` errors
+
+**Cause:** vim's stdout is the pipe being sourced, so the shell tries to run its screen output as commands.
+
+**Solution:** Run the command directly:
+```bash
+bkmr edit 1
+```
+
 ### Shell Function Stubs Not Working
 
 **Problem:** Generated functions not available or not executing
@@ -1016,6 +1027,18 @@ bkmr -dd open <id> 2>&1 | grep -i "action"
 # Template debugging
 bkmr -dd open <id> 2>&1 | grep -i "template"
 ```
+
+## Exit Codes
+
+Scripts can use these exit codes:
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | The command was valid, but the operation failed |
+| 64 | Usage error: invalid arguments or an invalid config file |
+| 65 | `import-files` found a duplicate name without `--update` |
+| 130 | You declined a confirmation prompt |
 
 ## Getting Help
 
