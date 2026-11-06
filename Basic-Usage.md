@@ -604,6 +604,23 @@ The detailed output lists all metadata: content, description (colored, to set it
 
 Output is colored only on a terminal: piped output and `--no-color` / `NO_COLOR` contain no escape codes.
 
+### What Counts as an Access
+
+An access is recorded when you or a tool explicitly request one bookmark and bkmr starts delivering its content. It raises the access count and sets last accessed; it never changes the updated time.
+
+| Counts | Does not count |
+|---|---|
+| `open`, including `--stdout` | Search result lists, including `--json` |
+| `show`, including `--json` | `edit`, `update`, delete, clone |
+| `surprise` | Picker: `Esc`, `Ctrl-E`, `Ctrl-D`, `Ctrl-A` |
+| Search with a single result, unless `--np` | Prompt: `p`, `e`, `d` |
+| Picker: `Enter`, also with `--stdout` | `Ctrl-O` / `Ctrl-Y` on a shell script: this copies a `bkmr open` command, and running it counts |
+| Picker: `Ctrl-O`, `Ctrl-Y`, `Ctrl-P` | LSP completion and `get_snippet` |
+| Prompt: `<n>`, `y`, `t` | |
+| Choosing a result at the `hsearch` / `sem-search` prompt | |
+
+An attempt counts even if the action then fails. If the count can't be saved, bkmr warns and still delivers the content, except for prompt `t`, which fails because recording is all it does.
+
 ### Clone a Bookmark
 
 ```bash
