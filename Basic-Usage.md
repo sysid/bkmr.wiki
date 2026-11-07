@@ -534,7 +534,19 @@ bkmr history --limit 50 --json
 bkmr restore 7
 ```
 
-Opener, embedding flag and source file come back with a deleted memory. Creation time and access count start anew. A memory that still exists and is imported from a file cannot be restored in place: change the file instead.
+Opener, embedding flag and source file come back with a deleted memory. Creation time and access count start anew, and it has no verification stamp, so its age counts from the restore. A memory that still exists and is imported from a file cannot be restored in place: change the file instead.
+
+**Recording a check:**
+
+`bkmr verify` records that bookmarks were checked against reality, in `verified_at`. Unlike the updated time, nothing else sets it: not bulk rewrites, not `show`. It writes no history entry and works on every bookmark type.
+
+```bash
+# Space or comma separated; one unknown ID does not stop the others, but the exit code is then non-zero
+bkmr verify 42 57 63
+bkmr verify 42,57,63
+```
+
+A stamp covers the current text, so changing the content or title clears it, including through `restore`, `edit` and imports. Changing tags or the description keeps it.
 
 **Removing a secret for good:**
 
@@ -627,7 +639,7 @@ bkmr show 42,43,44
 bkmr show --json 42
 ```
 
-The detailed output lists all metadata: content, description (colored, to set it apart from the content), opener, access count, last accessed, created, updated, embeddable, embedding status, content hash, default action and source file.
+The detailed output lists all metadata: content, description (colored, to set it apart from the content), opener, access count, last accessed, verified, created, updated, embeddable, embedding status, content hash, default action and source file.
 
 `show` counts as an access, but reports the state before it: access count and last accessed exclude the current `show`. The same applies to `--json`, which includes the same metadata.
 

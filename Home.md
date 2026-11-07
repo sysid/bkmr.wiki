@@ -48,6 +48,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr delete <id>` | Delete bookmark; `--force` removes it and its history for good |
 | `bkmr history [id]` | Show saved old states of agent memories |
 | `bkmr restore <history-id>` | Bring back a saved state of a memory |
+| `bkmr verify <id>...` | Record that bookmarks were checked against reality |
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config and embedding status |

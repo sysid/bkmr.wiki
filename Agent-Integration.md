@@ -50,6 +50,7 @@ Outputs structured JSON instead of human-formatted text. Available on `search`, 
   "created_at": "2026-01-15T10:30:00+00:00",
   "updated_at": "2026-03-20T14:00:00+00:00",
   "accessed_at": "2026-04-05T12:00:00+00:00",
+  "verified_at": "2026-04-06T09:00:00+00:00",
   "opener": null,
   "embeddable": true,
   "has_embedding": true,
@@ -60,7 +61,7 @@ Outputs structured JSON instead of human-formatted text. Available on `search`, 
 }
 ```
 
-`show --json` returns the same fields. `has_embedding` is `null` if the embedding lookup failed. `access_count` and `accessed_at` in `show --json` exclude the current `show`.
+`show --json` returns the same fields. `has_embedding` is `null` if the embedding lookup failed. `access_count` and `accessed_at` in `show --json` exclude the current `show`. `verified_at` is when someone last ran `bkmr verify` on the current text: `null` if nobody has since the content or title last changed.
 
 **`hsearch --json` fields** (includes relevance score, tags as comma-string):
 ```json
@@ -70,6 +71,8 @@ Outputs structured JSON instead of human-formatted text. Available on `search`, 
   "title": "Descriptive title",
   "description": "Optional notes",
   "tags": ",_mem_,fact,database,",
+  "created_at": "2026-01-15T10:30:00+00:00",
+  "verified_at": "2026-04-06T09:00:00+00:00",
   "rrf_score": 0.032
 }
 ```
@@ -355,6 +358,7 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
     "updated_at": "2026-03-20T14:00:00+00:00",        // ISO 8601 datetime
     "accessed_at": "2026-04-05T12:00:00+00:00",        // ISO 8601 datetime or null
+    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null, last `bkmr verify` of this text
     "opener": null,                                    // string or null, custom open command
     "embeddable": true,                                // boolean
     "has_embedding": true,                             // boolean, null if the lookup failed
@@ -376,6 +380,8 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "title": "Descriptive title",                      // string
     "description": "Optional notes",                   // string
     "tags": ",_mem_,fact,database,",                   // comma-delimited string (NOT array)
+    "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
+    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null, last `bkmr verify` of this text
     "rrf_score": 0.032                                 // float, higher = more relevant
   }
 ]
