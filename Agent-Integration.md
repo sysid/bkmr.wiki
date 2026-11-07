@@ -36,7 +36,7 @@ Every human command has a programmatic equivalent:
 
 ### `--json`
 
-Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, and `show`.
+Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, `show`, and `history`.
 
 **`search --json` fields:**
 ```json

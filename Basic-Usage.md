@@ -511,15 +511,44 @@ done
 
 **Delete Bookmarks:**
 ```bash
-# Delete by ID (immediate, no confirmation prompt)
+# Delete by ID (asks for confirmation)
 bkmr delete 42
 
 # Delete multiple IDs
 bkmr delete 42,43,44
 
-# Bulk delete (use with caution — no undo!)
+# Bulk delete (use with caution: only agent memories can be restored)
 bkmr delete $(bkmr search -t deprecated --np)
 ```
+
+**History of agent memories:**
+
+Every change to a memory (`_mem_`) and its deletion keeps the old state. Saved states stay out of search. IDs are never given out twice, so a state always belongs to one bookmark. Other types keep no history: deleting an `_env_` secret removes it.
+
+```bash
+# Saved states of one memory, or of all memories, which finds the ID of a deleted one
+bkmr history 42
+bkmr history --limit 50 --json
+
+# Bring back a saved state, under the memory's own ID, also if it was deleted
+bkmr restore 7
+```
+
+Opener, embedding flag and source file come back with a deleted memory. Creation time and access count start anew. A memory that still exists and is imported from a file cannot be restored in place: change the file instead.
+
+**Removing a secret for good:**
+
+A plain `delete` of a memory keeps its text in history, and any `delete` leaves text in the database files for a while. `--force` removes the bookmark and its history, and the traces of deleted text in the database files. It cannot be undone.
+
+```bash
+bkmr delete --force 42
+```
+
+- The prompt shows the title but not the content, so the secret does not reach terminal scrollback or agent transcripts.
+- It also works on an ID that is already gone. The ID is then reported as not found, with exit code 1, but the files are still cleaned. This is the way to remove an `_env_` secret deleted earlier.
+- Declining exits with 130, so `bkmr delete --force 42 && ...` cannot mistake it for success.
+- If another process is reading the database, it fails with exit code 1 because the text can still be on disk. Close that process and run the same command again.
+- Migration backups (`*_backup_YYYYMMDD.db`) and other copies of the file still hold the text. Remove those yourself.
 
 ## Common Workflows
 

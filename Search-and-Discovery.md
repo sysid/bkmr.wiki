@@ -353,6 +353,17 @@ bkmr hsearch "kubernetes configuration"
 bkmr hsearch "kubernetes configuration" --mode exact
 ```
 
+| | `hybrid` (default) | `exact` |
+|---|---|---|
+| Finds | Keyword matches plus the bookmarks closest in meaning, even if they share no words | Keyword matches only |
+| Multiple words | Keyword side needs all of them; meaning side compares the whole text | All must occur, in any order, not necessarily adjacent |
+| Unrelated results | Possible: closeness has no cutoff | No |
+| Needs embedding model | Yes; without embeddings it returns keyword matches only | No |
+
+`exact` does not mean exact string or phrase match. It ignores case, punctuation and word endings, so `deploying` finds `deploy` and `c++` finds `c`. For phrases, `AND`/`OR`/`NOT` or `prefix*`, use `bkmr search`.
+
+Any other `--mode` value is an error.
+
 ### Tag Filtering
 
 `hsearch` supports the same tag filters as `search`:
