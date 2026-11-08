@@ -273,7 +273,12 @@ Existing bookmarks (matched by URL) are skipped — no update support. Use for m
 
 ### Claude Code / Anthropic Agents
 
-bkmr ships with a ready-made Claude Code skill at [`skill/bkmr-memory/SKILL.md`](https://github.com/sysid/bkmr/blob/main/skill/bkmr-memory/SKILL.md). Copy it into your `.claude/skills/` directory to get a complete memory protocol out of the box — including taxonomy, deduplication, session workflows, and anti-patterns.
+bkmr ships with a ready-made [Agent Skills](https://agentskills.io) skill, [`bkmr-memory`](https://github.com/sysid/bkmr/blob/main/bkmr/skills/bkmr-memory/SKILL.md). Install it into your agent's skills directory to get a complete memory protocol out of the box — including taxonomy, deduplication, session workflows, and anti-patterns:
+
+```bash
+bkmr skill install ~/.claude/skills    # copy embedded in the binary, matches its CLI flags
+gh skill install sysid/bkmr bkmr-memory --agent claude-code --scope user   # latest release
+```
 
 The core pattern:
 
