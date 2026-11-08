@@ -1030,15 +1030,15 @@ bkmr -dd open <id> 2>&1 | grep -i "template"
 
 ## Exit Codes
 
-Scripts can use these exit codes:
+Scripts can use these exit codes. `bkmr --help` lists them too, and `delete`, `clear-embeddings`, `import-files` and `skill install` explain theirs in their own `--help`.
 
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | The command was valid, but the operation failed |
+| 1 | The command was valid, but the operation failed, e.g. an unknown ID in `delete` or `verify` |
 | 64 | Usage error: invalid arguments or an invalid config file |
-| 65 | `import-files` found a duplicate name without `--update` |
-| 130 | You declined a confirmation prompt |
+| 65 | Duplicate: `import-files` without `--update`, or `skill install` onto an existing skill without `--force` |
+| 130 | A confirmation was declined, or `delete` found no input on stdin (use `--yes`) |
 
 ## Getting Help
 

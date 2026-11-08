@@ -509,58 +509,103 @@ done
 
 ## Deleting Content
 
-**Delete Bookmarks:**
 ```bash
-# Delete by ID (asks for confirmation)
-bkmr delete 42
-
-# Delete multiple IDs
+bkmr delete 42                                  # asks for confirmation
 bkmr delete 42,43,44
-
-# Bulk delete (use with caution: only agent memories can be restored)
-bkmr delete $(bkmr search -t deprecated --np)
+bkmr delete --yes 42                            # no prompt: for scripts and agents
+bkmr delete $(bkmr search -t deprecated --np)   # bulk: only memories can be restored
 ```
 
-**History of agent memories:**
+Declining the prompt exits with 130, and so does a `delete` without `--yes` that finds no input on stdin. A script never mistakes a skipped delete for success.
 
-Every change to a memory (`_mem_`) and its deletion keeps the old state. Saved states stay out of search. IDs are never given out twice, so a state always belongs to one bookmark. Other types keep no history: deleting an `_env_` secret removes it.
+What a delete leaves behind depends on the bookmark type:
+
+```
+                   bkmr delete 42                    bkmr delete --force 42
+                   ──────────────                    ──────────────────────
+agent memory       gone from search,                 gone, history purged,
+(_mem_)            last state kept in history        database files scrubbed
+                   → bkmr restore brings it back     → cannot be undone
+
+any other type     gone, no history;                 gone, database files
+(_env_, URL, …)    text lingers in the DB files      scrubbed
+```
+
+### Memory History and Undo
+
+When the content, title, tags or description of an agent memory (`_mem_`) change, or the memory is deleted, bkmr saves the previous state. Saved states never show up in search. Changing only the opener or embedding flag saves nothing, and other bookmark types keep no history.
 
 ```bash
-# Saved states of one memory, or of all memories, which finds the ID of a deleted one
-bkmr history 42
-bkmr history --limit 50 --json
-
-# Bring back a saved state, under the memory's own ID, also if it was deleted
-bkmr restore 7
+bkmr history 42          # saved states of memory 42, newest first (default: 20)
+bkmr history             # all memories: finds the ID of a deleted one
+bkmr history 42 --json
+bkmr history 42 -p       # each change as a unified diff, like git log -p
+bkmr history -p 3506 | delta   # same, rendered by delta (piped output is plain)
+bkmr restore 7 --dry-run # what restoring entry 7 would change, as a diff; writes nothing
+bkmr restore 7           # bring back history entry 7 under the memory's own ID
 ```
 
-Opener, embedding flag and source file come back with a deleted memory. Creation time and access count start anew, and it has no verification stamp, so its age counts from the restore. A memory that still exists and is imported from a file cannot be restored in place: change the file instead.
+```
+$ bkmr history 42
+7   #42   delete   2026-11-08 15:56 UTC   Prod DB port
+6   #42   update   2026-11-08 15:50 UTC   Prod DB port
+│    │                                    └ title of the saved state
+│    └ memory ID
+└ history ID, the argument of restore
+```
 
-**Recording a check:**
+- `restore` saves the current state first, so a restore can itself be undone.
+- A deleted memory returns under its old ID (IDs are never reused), with its opener, embedding flag and source file. Creation time and access count start anew, and it has no `verified_at`.
+- An existing memory imported from a file cannot be restored in place: change the file instead.
 
-`bkmr verify` records that bookmarks were checked against reality, in `verified_at`. Unlike the updated time, nothing else sets it: not bulk rewrites, not `show`. It writes no history entry and works on every bookmark type.
+#### Diffs: `history -p` and `restore --dry-run`
+
+Both print unified diffs, colored on a terminal and plain with `--no-color` or when piped, so
+`| delta` works. A memory is diffed as one document: `title:`, `tags:` and `description:` lines,
+a blank line, then the content.
+
+```
+$ bkmr history 42 -p
+6   #42   update   2026-11-08 15:50 UTC   Prod DB port
+--- history 6 (2026-11-08 15:50 UTC)
++++ #42 current
+@@ -2,4 +2,4 @@
+ tags: _mem_,database,fact
+ description:
+
+-Production PostgreSQL runs on port 5432.
++Production PostgreSQL runs on port 5433.
+```
+
+- `history -p` needs a memory ID and cannot be combined with `--json`. Each entry is compared
+  with the next newer one, the newest with the memory as it is now; a `delete` entry is compared
+  with `/dev/null`.
+- `restore <hid> --dry-run` compares the memory as it is now (`/dev/null` if deleted) with the
+  saved state, which is exactly what `restore` would write. It fails where `restore` would fail,
+  e.g. for an imported memory. If nothing would change, it says so on stderr.
+
+### Recording a Check: `verify`
+
+`bkmr verify` stamps `verified_at`, meaning "someone checked this text against reality". Only `verify` sets it; updates, imports and `show` never do. It works on every bookmark type and writes no history.
 
 ```bash
-# Space or comma separated; one unknown ID does not stop the others, but the exit code is then non-zero
-bkmr verify 42 57 63
-bkmr verify 42,57,63
+bkmr verify 42 57 63     # or 42,57,63; an unknown ID exits 1, the others are still stamped
 ```
 
-A stamp covers the current text, so changing the content or title clears it, including through `restore`, `edit` and imports. Changing tags or the description keeps it.
+The stamp belongs to the text it vouches for: changing the content or title clears it, whether through `update`, `edit`, `restore` or an import. Changing tags or the description keeps it. `show` prints it as `Verified:`. The [bkmr-memory skill](Agent-Integration#claude-code--anthropic-agents) uses it to find memories due for review.
 
-**Removing a secret for good:**
+### Removing a Secret for Good: `delete --force`
 
-A plain `delete` of a memory keeps its text in history, and any `delete` leaves text in the database files for a while. `--force` removes the bookmark and its history, and the traces of deleted text in the database files. It cannot be undone.
+A plain delete is not enough for a secret: a memory's text stays in history, and deleted text of any type lingers in the database files (full-text index, free pages, write-ahead log). `--force` removes the bookmark, its history and these traces.
 
 ```bash
 bkmr delete --force 42
 ```
 
-- The prompt shows the title but not the content, so the secret does not reach terminal scrollback or agent transcripts.
-- It also works on an ID that is already gone. The ID is then reported as not found, with exit code 1, but the files are still cleaned. This is the way to remove an `_env_` secret deleted earlier.
-- Declining exits with 130, so `bkmr delete --force 42 && ...` cannot mistake it for success.
-- If another process is reading the database, it fails with exit code 1 because the text can still be on disk. Close that process and run the same command again.
-- Migration backups (`*_backup_YYYYMMDD.db`) and other copies of the file still hold the text. Remove those yourself.
+- It always asks; `--yes` is rejected (exit 64). The prompt shows the title, never the content, so the secret does not end up in terminal scrollback or agent transcripts.
+- It also works on an ID that is already deleted. For a memory it purges the leftover history; for an `_env_` secret deleted earlier it reports the ID as not found (exit 1), but scrubs the files anyway.
+- If another process is reading the database, it fails (exit 1) because the text can still be on disk. Close that process and run it again.
+- Copies of the file still hold the text: migration backups (`*_backup_YYYYMMDD.db`) and your own backups. Remove them yourself.
 
 ## Common Workflows
 

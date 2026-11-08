@@ -45,10 +45,11 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr edit <id>` | Edit bookmark (smart editing) |
 | `bkmr update <id>` | Change tags, title, description, content, opener or embedding |
 | `bkmr show <id>` | Show bookmark details |
-| `bkmr delete <id>` | Delete bookmark; `--force` removes it and its history for good |
-| `bkmr history [id]` | Show saved old states of agent memories |
-| `bkmr restore <history-id>` | Bring back a saved state of a memory |
+| `bkmr delete <id>` | Delete bookmark (`--yes`: no prompt; `--force`: also purge history, permanently) |
+| `bkmr history [id] [-p]` | Show saved old states of agent memories; `-p` as unified diffs |
+| `bkmr restore <history-id> [--dry-run]` | Bring back a saved state of a memory; `--dry-run` shows the diff only |
 | `bkmr verify <id>...` | Record that bookmarks were checked against reality |
+| `bkmr skill install <dir>` | Install the bkmr-memory agent skill |
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config and embedding status |

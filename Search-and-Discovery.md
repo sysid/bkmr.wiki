@@ -71,6 +71,8 @@ bkmr search "desc:authentication"
 bkmr search "tags:python"
 ```
 
+The bookmark ID is not searchable: `bkmr search 42` finds text containing `42`, not bookmark 42. Use `bkmr show 42`.
+
 ### FTS Examples
 
 ```bash
@@ -341,7 +343,15 @@ bkmr hsearch "docker networking" --json
 
 # Non-interactive mode
 bkmr hsearch "error handling patterns" --np
+
+# Pick a result in fzf; Enter runs its default action
+bkmr hsearch "deploy script" --fzf
+
+# Print the picked content instead, e.g. for a shell wrapper
+bkmr hsearch "deploy script" --fzf --stdout
 ```
+
+`--stdout` only changes what the picker does; without `--fzf` it has no effect. With `--json`, the picker is skipped and JSON is printed.
 
 ### Search Modes
 

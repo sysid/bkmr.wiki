@@ -31,61 +31,25 @@ Every human command has a programmatic equivalent:
 | View details | `bkmr show <id>` | `bkmr show <id> --json` |
 | Bulk import | `bkmr import-files ~/docs/` | `bkmr load-json bookmarks.json` |
 | Update fields | `bkmr edit <id>` (editor opens) | `bkmr update --title "..." --url "..." -d "..." <id>` |
+| Delete | `bkmr delete <id>` (asks) | `bkmr delete --yes <id>` |
 
 ## Programmatic Output Flags
 
 ### `--json`
 
-Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, `show`, and `history`.
-
-**`search --json` fields:**
-```json
-{
-  "id": 42,
-  "url": "The memory content or URL",
-  "title": "Descriptive title",
-  "description": "Optional notes",
-  "tags": ["_mem_", "fact", "database"],
-  "access_count": 5,
-  "created_at": "2026-01-15T10:30:00+00:00",
-  "updated_at": "2026-03-20T14:00:00+00:00",
-  "accessed_at": "2026-04-05T12:00:00+00:00",
-  "verified_at": "2026-04-06T09:00:00+00:00",
-  "opener": null,
-  "embeddable": true,
-  "has_embedding": true,
-  "content_hash": "14e222bb2bade5244dd542e8bdcb315a",
-  "file_path": null,
-  "file_mtime": null,
-  "file_hash": null
-}
-```
-
-`show --json` returns the same fields. `has_embedding` is `null` if the embedding lookup failed. `access_count` and `accessed_at` in `show --json` exclude the current `show`. `verified_at` is when someone last ran `bkmr verify` on the current text: `null` if nobody has since the content or title last changed.
-
-**`hsearch --json` fields** (includes relevance score, tags as comma-string):
-```json
-{
-  "id": 42,
-  "url": "The memory content or URL",
-  "title": "Descriptive title",
-  "description": "Optional notes",
-  "tags": ",_mem_,fact,database,",
-  "created_at": "2026-01-15T10:30:00+00:00",
-  "verified_at": "2026-04-06T09:00:00+00:00",
-  "rrf_score": 0.032
-}
-```
+Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, `show` and `history`; see the [JSON Schema Reference](#json-schema-reference) for the fields.
 
 > **Note:** `hsearch` returns tags as a comma-delimited string (`,tag1,tag2,`), while `search` returns a JSON array (`["tag1", "tag2"]`). Parse accordingly.
 
 ### `--np` (non-interactive)
 
-Suppresses all interactive prompts. Without it, commands may pause waiting for user input — breaking agent workflows. Always use `--np` in automated contexts.
+Suppresses the selection prompt after `search`, `hsearch` and `sem-search`. Without it, they may pause waiting for user input — breaking agent workflows. Always use `--np` in automated contexts.
+
+`delete` has its own prompt: use `delete --yes`. Without it and with no input on stdin, `delete` deletes nothing and exits 130.
 
 ### `--stdout`
 
-Outputs the bookmark's rendered content to stdout instead of executing the default action (opening browser, copying to clipboard, etc.). Available on `search` and `open`.
+Outputs the bookmark's rendered content to stdout instead of executing the default action (opening browser, copying to clipboard, etc.). Available on `open`, and on `search` and `hsearch` together with `--fzf`.
 
 ```bash
 # Human: opens URL in browser
@@ -200,9 +164,11 @@ bkmr hsearch "your proposed content keywords" -t _mem_ --json --np -l 3
 ```
 
 - **No match** → create new memory
-- **Outdated match** → `bkmr edit <id>` to update
+- **Outdated match** → `bkmr update --url '...' <id>` to replace its content
 - **Same content exists** → skip
-- **Related but adds new info** → `bkmr edit <id>` to merge
+- **Related but adds new info** → `bkmr update --url '...' <id>` with the merged content
+
+Agents cannot drive an editor, so they use `update`, not `edit`.
 
 ### Session Workflow
 
@@ -219,6 +185,36 @@ bkmr hsearch "<task>"            bkmr hsearch "<topic>"         bkmr hsearch "<l
                                                                 bkmr add '...' 'class,topics'
                                                                   --title '...' -t mem --no-web
 ```
+
+### Keeping Memories Current
+
+A memory is only useful while it is true. When evidence confirms, contradicts or obsoletes one, the agent acts right away; history makes every step reversible:
+
+```
+            evidence says …
+   ┌───────────────┼──────────────────┐
+   ▼               ▼                  ▼
+ still true      wrong              obsolete
+   │               │                  │
+ verify 42       update --url … 42   delete --yes 42
+   │               │                  │
+ verified_at     old text →         last state →
+ = now           history            history
+                 verified_at cleared
+                   └────────┬─────────┘
+                    history 42 / restore <hid>   (undo)
+```
+
+```bash
+bkmr verify 42                                       # checked just now, still holds
+bkmr update --url 'Prod DB port is 5433' -d 'Corrected: config/db.yml, 2026-11-07' 42
+bkmr delete --yes 42                                 # obsolete
+bkmr history 42 --json                               # undo either of the last two:
+bkmr restore <history_id> --dry-run                  #   pick the state, check the diff,
+bkmr restore <history_id>                            #   restore it
+```
+
+Stamp only what was checked against a source just now: a stamp on a memory the agent merely read tells later reviews to skip it. Semantics and edge cases: [Memory History and Undo](Basic-Usage#memory-history-and-undo), [verify](Basic-Usage#recording-a-check-verify).
 
 ### What NOT to Store
 
@@ -273,27 +269,16 @@ Existing bookmarks (matched by URL) are skipped — no update support. Use for m
 
 ### Claude Code / Anthropic Agents
 
-bkmr ships with a ready-made [Agent Skills](https://agentskills.io) skill, [`bkmr-memory`](https://github.com/sysid/bkmr/blob/main/bkmr/skills/bkmr-memory/SKILL.md). Install it into your agent's skills directory to get a complete memory protocol out of the box — including taxonomy, deduplication, session workflows, and anti-patterns:
+bkmr ships with a ready-made [Agent Skills](https://agentskills.io) skill, [`bkmr-memory`](https://github.com/sysid/bkmr/blob/main/bkmr/skills/bkmr-memory/SKILL.md). It teaches the agent everything on this page: taxonomy, deduplication, the session workflow, keeping memories current, and anti-patterns.
 
 ```bash
-bkmr skill install ~/.claude/skills    # copy embedded in the binary, matches its CLI flags
-gh skill install sysid/bkmr bkmr-memory --agent claude-code --scope user   # latest release
+bkmr skill install ~/.claude/skills           # Claude Code; ~/.agents/skills for agents using the shared dir
+bkmr skill install --force ~/.claude/skills   # after upgrading bkmr
 ```
 
-The core pattern:
+The binary embeds the skill, so the installed copy always matches its CLI flags. `--force` replaces an existing `bkmr-memory` directory as a whole: move local edits out first. Alternatively, `gh skill install sysid/bkmr bkmr-memory --agent claude-code --scope user` installs the latest release, which may be newer than your binary.
 
-```bash
-# At session start — recall relevant context
-bkmr hsearch "<project> <task>" -t _mem_ --json --np -l 10
-
-# Before decisions — check for gotchas
-bkmr hsearch "<topic>" -t _mem_ -n gotcha --json --np
-
-# At session end — persist learnings
-bkmr add 'what I learned' 'classification,topics' --title 'title' -t mem --no-web
-```
-
-This pattern works with any agent framework that can execute shell commands and parse JSON.
+The skill also ships `scripts/due-report.py`, which lists memories past their review window; see the [skill README](https://github.com/sysid/bkmr/blob/main/skill/README.md#keeping-it-current).
 
 ### Shell Script Wrapper
 
@@ -337,7 +322,7 @@ Any agent that can execute shell commands can use bkmr. The integration requirem
 
 1. **Shell exec** — ability to run `bkmr` commands
 2. **JSON parsing** — parse `--json` output
-3. **No GUI needed** — `--np` and `--stdout` eliminate all interactive prompts
+3. **No GUI needed** — `--np`, `--stdout` and `delete --yes` avoid all interactive prompts
 
 The recommended search command for agents is:
 
@@ -363,7 +348,7 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
     "updated_at": "2026-03-20T14:00:00+00:00",        // ISO 8601 datetime
     "accessed_at": "2026-04-05T12:00:00+00:00",        // ISO 8601 datetime or null
-    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null, last `bkmr verify` of this text
+    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null, see below
     "opener": null,                                    // string or null, custom open command
     "embeddable": true,                                // boolean
     "has_embedding": true,                             // boolean, null if the lookup failed
@@ -374,6 +359,8 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
   }
 ]
 ```
+
+`verified_at` is the last `bkmr verify` of the current text: `null` if nobody has run it since the content or title last changed.
 
 ### `hsearch --json` Output
 
@@ -386,7 +373,7 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "description": "Optional notes",                   // string
     "tags": ",_mem_,fact,database,",                   // comma-delimited string (NOT array)
     "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
-    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null, last `bkmr verify` of this text
+    "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null
     "rrf_score": 0.032                                 // float, higher = more relevant
   }
 ]
@@ -394,7 +381,26 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
 
 ### `show --json` Output
 
-Same schema as `search --json` (single-element array).
+Same schema as `search --json` (single-element array). `access_count` and `accessed_at` describe the state before this `show`.
+
+### `history --json` Output
+
+```json
+[
+  {
+    "history_id": 7,                                   // integer, the argument of `bkmr restore`
+    "bookmark_id": 42,                                 // integer, also for a deleted memory
+    "change": "delete",                                // "update" or "delete": what replaced this state
+    "changed_at": "2026-11-08T15:56:06+00:00",         // ISO 8601 datetime
+    "url": "content",                                  // string, the saved state
+    "title": "Saved title",                            // string
+    "description": "",                                 // string
+    "tags": ",_mem_,fact,database,"                    // comma-delimited string (NOT array)
+  }
+]
+```
+
+Newest first; `--limit` defaults to 20.
 
 ### `load-json` Input Format
 
