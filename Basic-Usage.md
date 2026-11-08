@@ -579,10 +579,14 @@ $ bkmr history 42 -p
 
 - `history -p` needs a memory ID and cannot be combined with `--json`. Each entry is compared
   with the next newer one, the newest with the memory as it is now; a `delete` entry is compared
-  with `/dev/null`.
+  with `/dev/null`. If the memory lost its `_mem_` tag and was then deleted, history kept no
+  state after its last update, and that entry says so instead of showing a diff.
 - `restore <hid> --dry-run` compares the memory as it is now (`/dev/null` if deleted) with the
-  saved state, which is exactly what `restore` would write. It fails where `restore` would fail,
-  e.g. for an imported memory. If nothing would change, it says so on stderr.
+  bookmark `restore` would write. It runs the same checks and fails where `restore` would fail,
+  e.g. for an imported memory or when another bookmark now has the saved content. If nothing
+  would change, it says so on stderr.
+- A last line that gains or loses its newline shows as a change, marked
+  `\ No newline at end of file` like in git.
 
 ### Recording a Check: `verify`
 
