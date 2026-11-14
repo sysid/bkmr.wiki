@@ -280,7 +280,7 @@ pg_dump mydb > backup.sql
 |-------|----------|-------------|
 | `name` | **Yes** | Title for the bookmark |
 | `tags` | No | Comma-separated or YAML list |
-| `type` | No | System tag override (`_shell_`, `_md_`, `_snip_`) |
+| `type` | No | System tag override: `_shell_`, `_md_`, `_snip_`, `_env_`, `_imported_` or `_mem_` |
 | `description` | No | Additional context |
 
 ### File Type Auto-Detection
@@ -289,9 +289,11 @@ pg_dump mydb > backup.sql
 |-----------|------------|----------------|
 | `.sh`, `.py` | `_shell_` | Interactive execution |
 | `.md` | `_md_` | Render in browser |
-| Others | `_imported_` | Copy to clipboard |
 
-Override with the `type:` frontmatter field.
+Only these extensions are imported. Override the type with the `type:` frontmatter field. The
+file decides the type: `import-files --update` and `bkmr edit` change a bookmark's type when
+`type:` changes. An unknown `type:` (for example `snippet` instead of `_snip_`) stops the
+import with an error naming the file, before anything is written.
 
 ### Import Commands
 
