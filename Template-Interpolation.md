@@ -171,6 +171,10 @@ bkmr search --interpolate "deploy"
 {{ "arch" | shell }}                               # Architecture
 ```
 
+The command runs with `sh -c`, so any shell syntax works (`;`, `&&`, `||`, `$VAR`, redirections).
+A command that runs longer than 5 seconds is stopped, and rendering fails with "Command timed
+out".
+
 **Shell Command Best Practices:**
 - Use simple, fast commands
 - Avoid commands requiring user input
@@ -504,6 +508,12 @@ bkmr -dd open <id> 2>&1 | grep -i template
 ## Security Considerations
 
 ### Shell Command Injection
+
+A template is code that runs as you. bkmr does not filter what a `shell` command may do, and it
+does not wait for you to open a bookmark: the fuzzy finder (`--fzf-style enhanced`) renders the
+templates of the bookmarks it lists, and the LSP server renders the snippets it offers as
+completions. Before you import files, `load-json` a file or `restore --from` a backup that someone
+else wrote, check it for `| shell`.
 
 Be cautious with shell commands in templates:
 
