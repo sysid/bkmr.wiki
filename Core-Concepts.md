@@ -14,7 +14,7 @@ In bkmr, a **bookmark** is any piece of content you want to store and retrieve l
 ├──────────────┬──────────────────────────────────────┤
 │ id           │ Auto-incremented integer             │
 │ URL/Content  │ The payload: a URL, code, script,    │
-│              │ markdown, or env vars                │
+│              │ markdown, env vars, or memory text   │
 │ Title        │ Human-readable name                  │
 │ Description  │ Optional notes/context               │
 │ Tags         │ User tags + at most one system tag   │
@@ -25,6 +25,11 @@ In bkmr, a **bookmark** is any piece of content you want to store and retrieve l
 │ FTS5 index   │  vec_bookmarks (embeddings)          │
 └─────────────────────────────────────────────────────┘
 ```
+
+The payload field is named URL for historical reasons: bkmr started as a URL bookmark manager.
+For a web bookmark it is a web address; for every other type it is the content itself. Help texts
+and docs say *URL/content* for it, `--url` sets it, `url:` searches it, the editor template marks
+it `---URL---`, and in JSON it is `url`.
 
 ### The Core Workflow
 

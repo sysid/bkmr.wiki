@@ -15,6 +15,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | Can't find that URL you bookmarked months ago | Full-text search, tag filtering, semantic search by meaning |
 | Environment configs differ across machines | Store env sets, switch with `eval "$(bkmr open <id>)"` |
 | AI agents lack persistent memory across sessions | `_mem_` content type: store/query/deduplicate agent memories |
+| An edit or delete went wrong | `bkmr restore --from backup.json`: bring back changed and deleted bookmarks from a `search --json` backup, with diff and selection |
 
 ## Two Ways to Use bkmr
 
@@ -48,13 +49,14 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr delete <id>` | Delete bookmark (`--yes`: no prompt; `--force`: also purge history, permanently) |
 | `bkmr history [id] [-p]` | Show saved old states of agent memories; `-p` as unified diffs |
 | `bkmr restore <history-id> [--dry-run]` | Bring back a saved state of a memory; `--dry-run` shows the diff only |
+| `bkmr restore --from <file>` | Bring back changed and deleted bookmarks from a `search --json` backup |
 | `bkmr verify <id>...` | Record that bookmarks were checked against reality |
 | `bkmr skill install <dir>` | Install the bkmr-memory agent skill |
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config and embedding status |
 | `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones |
-| `bkmr load-json <file>` | Import bookmarks from JSON array |
+| `bkmr load-json <file>` | Add bookmarks in bulk from a JSON array (skips existing URL/content) |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |
 

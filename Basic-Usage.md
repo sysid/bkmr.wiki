@@ -253,7 +253,7 @@ bkmr search --fzf -t _shell_
 
 **Column-Specific Search:**
 ```bash
-# Search only in URLs
+# Search only in URL/content
 bkmr search "url:github"
 
 # Search only in titles
@@ -513,7 +513,7 @@ done
 bkmr delete 42                                  # asks for confirmation
 bkmr delete 42,43,44
 bkmr delete --yes 42                            # no prompt: for scripts and agents
-bkmr delete $(bkmr search -t deprecated --np)   # bulk: only memories can be restored
+bkmr delete $(bkmr search -t deprecated --np)   # bulk: only memories have history; others need a backup
 ```
 
 Declining the prompt exits with 130, and so does a `delete` without `--yes` that finds no input on stdin. A script never mistakes a skipped delete for success.
@@ -529,6 +529,7 @@ agent memory       gone from search,                 gone, history purged,
 
 any other type     gone, no history;                 gone, database files
 (_env_, URL, …)    text lingers in the DB files      scrubbed
+                   → bkmr restore --from <backup>
 ```
 
 ### Memory History and Undo
@@ -587,6 +588,52 @@ $ bkmr history 42 -p
   would change, it says so on stderr.
 - A last line that gains or loses its newline shows as a change, marked
   `\ No newline at end of file` like in git.
+
+### Restoring from a JSON Backup
+
+History covers memories only. For every bookmark type, a backup is the output of `search --json`,
+and `restore --from` brings back what changed or was deleted since:
+
+```bash
+bkmr search --json > ~/backup/bkmr.json                # write a backup
+bkmr restore --from ~/backup/bkmr.json                 # plan, then ask
+bkmr restore --from ~/backup/bkmr.json --ids 12,40     # only these bookmarks
+bkmr restore --from ~/backup/bkmr.json --yes           # everything, no prompt
+bkmr restore --from ~/backup/bkmr.json --dry-run       # unified diffs, nothing written
+bkmr restore --from ~/backup/bkmr.json --dry-run --json  # the plan, for scripts and agents
+```
+
+```
+$ bkmr restore --from ~/backup/bkmr.json
+Backup ~/backup/bkmr.json: 4 entries, 0 unchanged
+
+  ID  STATE     TITLE               DETAIL
+   1  changed   Deploy script       url, tags
+   2  changed   Rust Book           title
+   3  deleted   kubectl drain node
+   4  conflict  Grafana             URL/content now used by #5
+
+Restore 2 changed and 1 deleted bookmarks?  [y]es  [n]o  [s]elect  [d]iff:
+```
+
+- `d` prints a unified diff per bookmark (current state against the backup, same format as
+  `history -p`) and asks again. `s` opens a picker with all entries selected and the diff as
+  preview: TAB toggles, ENTER restores the selection, ESC cancels.
+- Entries are matched by ID, which bkmr never gives out twice, so a bookmark whose URL/content
+  changed is still found. (`load-json` matches by URL/content instead: it adds, it does not
+  restore.)
+- Restored: URL/content (`url` in JSON), title, description, tags, opener and embedding flag. A deleted
+  bookmark returns under its old ID with the creation time from the backup. `verified_at`,
+  access count and access time are never restored.
+- Nothing is deleted, and bookmarks the backup does not contain are not touched.
+- Skipped and shown in the plan: `conflict` (another bookmark has the backup's URL/content now) and
+  `file` (imported from a file, which decides its content: change it there). Entries without an
+  ID, e.g. a hand-written `load-json` file, are only counted.
+- Overwriting a memory saves its current state in history as usual. Other types have no
+  history, so check the diff before confirming.
+- Exit codes: 0 restored or nothing to restore; 1 a write failed or a bookmark named in `--ids`
+  could not be restored (the others still are); 64 an `--ids` entry is not in the backup; 130
+  declined, cancelled, or no input on stdin without `--yes`.
 
 ### Recording a Check: `verify`
 
@@ -742,12 +789,21 @@ bkmr surprise -n 3
 ### Load Bookmarks from JSON
 
 ```bash
-# Import bookmarks from a JSON array file
+# Add bookmarks in bulk from a JSON array file
 bkmr load-json bookmarks.json
 
-# Preview without importing
+# Parse the file and count its entries, without touching the database
 bkmr load-json bookmarks.json --dry-run
 ```
+
+Made for bulk creation: migrations, seeding a database, agent-generated inserts. Each entry needs
+`url` (content), `title`, `description` and `tags`; other fields, `id` included, are
+ignored, and every new bookmark gets a new ID.
+
+Loading is additive and safe to repeat: an entry whose URL/content a bookmark already has is
+skipped, and existing bookmarks are never changed. An entry with different URL/content is a
+different bookmark and is added. To bring back changed or deleted bookmarks from a
+`search --json` backup, use [`restore --from`](#restoring-from-a-json-backup).
 
 ### Generate Shell Completions
 

@@ -32,12 +32,13 @@ Every human command has a programmatic equivalent:
 | Bulk import | `bkmr import-files ~/docs/` | `bkmr load-json bookmarks.json` |
 | Update fields | `bkmr edit <id>` (editor opens) | `bkmr update --title "..." --url "..." -d "..." <id>` |
 | Delete | `bkmr delete <id>` (asks) | `bkmr delete --yes <id>` |
+| Restore from backup | `bkmr restore --from backup.json` (plan, asks) | `bkmr restore --from backup.json --dry-run --json`, then `--ids <ids> --yes` |
 
 ## Programmatic Output Flags
 
 ### `--json`
 
-Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, `show` and `history`; see the [JSON Schema Reference](#json-schema-reference) for the fields.
+Outputs structured JSON instead of human-formatted text. Available on `search`, `hsearch`, `show`, `history` and `restore --from --dry-run` (the restore plan: `id`, `title`, `state`, and `changed_fields`, `blocking_id` or `file_path`); see the [JSON Schema Reference](#json-schema-reference) for the fields.
 
 > **Note:** `hsearch` returns tags as a comma-delimited string (`,tag1,tag2,`), while `search` returns a JSON array (`["tag1", "tag2"]`). Parse accordingly.
 
@@ -69,7 +70,7 @@ The `_mem_` system tag marks bookmarks as agent memory. When opened, these bookm
 
 | Field | Purpose | Example |
 |-------|---------|---------|
-| `url` | The memory content | "Prod DB runs PostgreSQL 15 on port 5433" |
+| `url` | URL/content: the memory text | "Prod DB runs PostgreSQL 15 on port 5433" |
 | `title` | Searchable title | "Production database connection details" |
 | `tags` | Classification + topics | `fact,infrastructure,database` |
 
@@ -234,7 +235,7 @@ Import a JSON array of fully specified bookmarks:
 
 ```bash
 bkmr load-json bookmarks.json
-bkmr load-json bookmarks.json --dry-run  # preview only
+bkmr load-json bookmarks.json --dry-run  # parse and count only
 ```
 
 **Input format** (JSON array):
@@ -255,7 +256,7 @@ bkmr load-json bookmarks.json --dry-run  # preview only
 ]
 ```
 
-Existing bookmarks (matched by URL) are skipped — no update support. Use for migrations, seeding, or agent-generated bulk inserts.
+Loading is additive and safe to repeat: an entry whose URL/content a bookmark already has is skipped, existing bookmarks are never changed, and `id` is ignored. A memory's URL/content is its text, so an entry with different text is a different memory and is added. Use `load-json` for migrations, seeding, or agent-generated bulk inserts; to bring back changed or deleted bookmarks from a `search --json` backup, use `bkmr restore --from FILE` ([Basic Usage](Basic-Usage#restoring-from-a-json-backup)).
 
 ### `load-json` vs `import-files`
 
@@ -407,10 +408,10 @@ Newest first; `--limit` defaults to 20.
 ```json
 [
   {
-    "url": "string (required) — content or URL",
+    "url": "string (required) — URL/content",
     "title": "string (required) — bookmark title",
-    "description": "string (optional) — additional context",
-    "tags": ["string array (optional) — tag list"]
+    "description": "string (required, may be empty) — additional context",
+    "tags": ["string array (required, may be empty) — tag list"]
   }
 ]
 ```
