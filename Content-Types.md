@@ -83,7 +83,7 @@ bkmr open 123   # Opens editor with script content
 bkmr open --no-edit 123
 ```
 
-**With arguments:** Pass arguments via `--` separator:
+**With arguments:** Pass arguments via `--` separator, with or without the editor:
 ```bash
 bkmr open --no-edit 123 -- --env production --dry-run
 # In your script: $1=--env, $2=production, $3=--dry-run
