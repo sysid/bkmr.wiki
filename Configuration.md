@@ -97,7 +97,7 @@ A config file that exists but cannot be read or parsed, including a mistyped `[e
 | `BKMR_DB_URL` | Path to SQLite database | `~/.config/bkmr/bkmr.db` | `~/Dropbox/bkmr.db` |
 | `BKMR_SHELL_INTERACTIVE` | Interactive shell editing | `true` | `false` |
 | `FASTEMBED_CACHE_DIR` | Embedding model cache directory | `~/.cache/bkmr/models/` | `~/models/` |
-| `EDITOR` | Text editor for editing | `vim` | `code -w` |
+| `EDITOR` | Text editor for editing; run through `sh` like git's, so arguments work | `vi` | `code -w` |
 | `BKMR_FZF_OPTS` | FZF options | See below | `--height 80%` |
 
 **Note:** Per-bookmark custom openers (set via `--open-with`) override system defaults when opening URLs and local files. See [Content Types - Custom Openers](Content-Types#custom-openers) for details.
