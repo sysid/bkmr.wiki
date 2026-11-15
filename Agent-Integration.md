@@ -218,6 +218,55 @@ bkmr restore <history_id>                            #   restore it
 
 Stamp only what was checked against a source just now: a stamp on a memory the agent merely read tells later reviews to skip it. Semantics and edge cases: [History and Undo](Basic-Usage#history-and-undo), [verify](Basic-Usage#recording-a-check-verify).
 
+### Finding Memories Due for Review
+
+Memories that nobody uses go stale without anyone noticing. bkmr records the dates but doesn't
+decide when a memory is "due": that is your policy. Any query over `created_at` and `verified_at`
+works:
+
+```bash
+bkmr search -t _mem_ --json --np     # every memory, with created_at and verified_at
+```
+
+**One opinionated example:** the `bkmr-memory` skill ships `scripts/due-report.py`. It only reads
+memories and never changes them. It is a [uv](https://docs.astral.sh/uv/) script, so it needs `uv`
+on `PATH`. Run it from wherever you installed the skill:
+
+```bash
+SKILL=~/.claude/skills/bkmr-memory     # your skills dir, as given to `bkmr skill install`
+
+$SKILL/scripts/due-report.py           # table, most overdue first
+$SKILL/scripts/due-report.py --json    # same, for an agent
+$SKILL/scripts/due-report.py -v        # log why each memory is or isn't due (stderr)
+$SKILL/scripts/due-report.py --db ~/other/bm.db --bkmr ~/bin/bkmr   # pick database and binary
+$SKILL/scripts/due-report.py -e        # open the script in $EDITOR to change its rules
+```
+
+Its rule: a memory is due when the days since its last `verify` (or since it was created, if it
+has never been verified) reach the window for its class:
+
+| Memory | Window |
+|--------|--------|
+| `fact`, or no class tag | 90 days |
+| `procedure`, `gotcha`, `episode` | 180 days |
+| `preference` | 365 days |
+| Mentions a version (`v1.2`, `3.4.5`) or has a harness tag (`claude-code`, `mcp`, `sandbox`, …) | at most 90 days |
+
+Due means "review it", never "delete it". For each due memory, check it against its source and
+continue as in [Keeping Memories Current](#keeping-memories-current): `verify`, `update` or
+`delete`.
+
+```
+due-report ──> due memory ──> check source ──┬─ still true ──> bkmr verify <id>
+                                             ├─ wrong ───────> bkmr update --url '...' <id>
+                                             └─ obsolete ────> bkmr delete --yes <id>
+```
+
+If you don't agree with the windows or tags, change them with `-e`. `bkmr skill install --force`
+replaces the installed skill, so save your edits elsewhere before upgrading. The result is only as
+good as the database it reads: when `0 of 0 memories due` looks wrong, check `BKMR_DB_URL` (direnv
+can point it at a test database) and which `bkmr` binary is first on `PATH`.
+
 ### What NOT to Store
 
 | Anti-pattern | Why | Do instead |
@@ -280,7 +329,7 @@ bkmr skill install --force ~/.claude/skills   # after upgrading bkmr
 
 The binary embeds the skill, so the installed copy always matches its CLI flags. `--force` replaces an existing `bkmr-memory` directory as a whole: move local edits out first. Alternatively, `gh skill install sysid/bkmr bkmr-memory --agent claude-code --scope user` installs the latest release, which may be newer than your binary.
 
-The skill also ships `scripts/due-report.py`, which lists memories past their review window; see the [skill README](https://github.com/sysid/bkmr/blob/main/skill/README.md#keeping-it-current).
+The skill also ships `scripts/due-report.py`, which lists memories past their review window; see [Finding Memories Due for Review](#finding-memories-due-for-review).
 
 ### Shell Script Wrapper
 
