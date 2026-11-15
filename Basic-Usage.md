@@ -536,7 +536,7 @@ use `delete --force`; it also works on a bookmark that is already deleted.
 
 When the content, title, tags, description, opener or source file path of a bookmark change, or the bookmark is deleted, bkmr saves the previous state. This holds for every type alike. Saved states never show up in search. Access counts, `verify` stamps, the embedding flag, and a source file's mtime and hash save nothing, nor do the same tags stored in another form. Before 8.7.0 only agent memories (`_mem_`) kept history.
 
-Each bookmark keeps its 10 newest saved states; older ones are removed when bkmr next changes or deletes it. The limit is set per type in [`[history.retention]`](Configuration#history-retention), and `0` keeps none, so a change or delete of that type cannot be undone. Before 8.7.0 history was never pruned: an upgraded database loses states beyond the limit as each bookmark is next written.
+Each bookmark keeps its 10 newest saved states; older ones are removed when bkmr changes or deletes it, and for all bookmarks when bkmr starts. The limit is set per type in [`[history.retention]`](Configuration#history-retention), and `0` keeps none, so a change or delete of that type cannot be undone. Before 8.7.0 history was never pruned: on the first start after the upgrade, every bookmark loses its states beyond the limit. Raise the limit in the config before upgrading to keep more.
 
 ```bash
 bkmr history 42          # saved states of bookmark 42, newest first (default: 20)

@@ -295,9 +295,9 @@ _env_ = 0    # keep no old states of environment bookmarks
 
 - Counted per bookmark, newest first. When bkmr changes or deletes a bookmark, its states beyond the limit are removed in the same write.
 - `0` keeps none: a change or a plain delete of that type cannot be undone.
-- A changed limit applies to each bookmark on its next change or delete, not to all at once.
-- The type is the one the bookmark has after the write; for a delete, the type it had.
-- Writes that bypass bkmr (`sqlite3`, an older bkmr) still save history, but nothing is removed until bkmr next writes that bookmark.
+- A changed limit applies to all bookmarks, deleted ones included, the next time bkmr starts. So `_env_ = 0` also removes the saved states of env bookmarks deleted earlier.
+- A change that switches the type keeps the larger of the old and new type's limits, so a tag removed by mistake can still be undone. The next change applies the new type's limit. A delete uses the type the bookmark had.
+- Writes that bypass bkmr (`sqlite3`, an older bkmr) still save history; bkmr trims it when it next starts.
 
 Listed keys override the default; the others keep it. A mistyped key or a negative number is an error. `bkmr info` prints the effective limits.
 
