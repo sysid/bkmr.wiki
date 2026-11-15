@@ -211,6 +211,7 @@ bkmr verify 42                                       # checked just now, still h
 bkmr update --url 'Prod DB port is 5433' -d 'Corrected: config/db.yml, 2026-11-07' 42
 bkmr delete --yes 42                                 # obsolete
 bkmr history 42 --json                               # undo either of the last two:
+bkmr history --type mem --json                       #   (ID forgotten: memories only)
 bkmr restore <history_id> --dry-run                  #   pick the state, check the diff,
 bkmr restore <history_id>                            #   restore it
 ```

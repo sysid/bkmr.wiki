@@ -47,8 +47,8 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr update <id>` | Change tags, title, description, content, opener or embedding |
 | `bkmr show <id>` | Show bookmark details |
 | `bkmr delete <id>` | Delete bookmark (`--yes`: no prompt; `--force`: also purge history, permanently) |
-| `bkmr history [id] [-p]` | Show saved old states of agent memories; `-p` as unified diffs |
-| `bkmr restore <history-id> [--dry-run]` | Bring back a saved state of a memory; `--dry-run` shows the diff only |
+| `bkmr history [id] [-p]` | Show saved old states of bookmarks, deleted ones included; `--type mem`: memories only; `-p` as unified diffs |
+| `bkmr restore <history-id> [--dry-run]` | Bring back a saved state of a bookmark; `--dry-run` shows the diff only |
 | `bkmr restore --from <file>` | Bring back changed and deleted bookmarks from a `search --json` backup |
 | `bkmr verify <id>...` | Record that bookmarks were checked against reality |
 | `bkmr skill install <dir>` | Install the bkmr-memory agent skill |

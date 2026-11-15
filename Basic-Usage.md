@@ -533,11 +533,12 @@ use `delete --force`; it also works on a bookmark that is already deleted.
 
 ### History and Undo
 
-When the content, title, tags, description, opener or source file path of a bookmark change, or the bookmark is deleted, bkmr saves the previous state. This holds for every type alike. Saved states never show up in search. Access counts, `verify` stamps, the embedding flag, and a source file's mtime and hash save nothing. Before 8.7.0 only agent memories (`_mem_`) kept history.
+When the content, title, tags, description, opener or source file path of a bookmark change, or the bookmark is deleted, bkmr saves the previous state. This holds for every type alike. Saved states never show up in search. Access counts, `verify` stamps, the embedding flag, and a source file's mtime and hash save nothing, nor do the same tags stored in another form. Before 8.7.0 only agent memories (`_mem_`) kept history.
 
 ```bash
 bkmr history 42          # saved states of bookmark 42, newest first (default: 20)
 bkmr history             # all bookmarks: finds the ID of a deleted one
+bkmr history --type mem  # memories only (snip, text, shell, md, env, mem); the limit counts these
 bkmr history 42 --json
 bkmr history 42 -p       # each change as a unified diff, like git log -p
 bkmr history -p 3506 | delta   # same, rendered by delta (piped output is plain)
@@ -556,8 +557,8 @@ $ bkmr history 42
 
 - `restore` saves the current state first, so a restore can itself be undone.
 - A changed bookmark gets back its content, title, tags, description and opener.
-- A deleted bookmark returns under its old ID (IDs are never reused), with its opener, embedding flag and source file. Creation time and access count start anew, and it has no `verified_at`.
-- An existing bookmark imported from a file cannot be restored in place: change the file instead.
+- A deleted bookmark returns under its old ID (IDs are never reused), with its opener and embedding flag. Creation time and access count start anew, and it has no `verified_at`.
+- A bookmark imported from a file keeps history, so `history -p` shows what each import or edit changed, but it cannot be restored: the file decides its content. If it still exists, change the file. If it was deleted, restore the file and run `import-files` again; added back from history it would point at a file that may be gone, and `import-files --delete-missing` would delete it again. A bookmark detached from its file can be restored.
 
 #### Diffs: `history -p` and `restore --dry-run`
 
@@ -629,8 +630,8 @@ Restore 2 changed and 1 deleted bookmarks?  [y]es  [n]o  [s]elect  [d]iff:
 - Skipped and shown in the plan: `conflict` (another bookmark has the backup's URL/content now) and
   `file` (imported from a file, which decides its content: change it there). Entries without an
   ID, e.g. a hand-written `load-json` file, are only counted.
-- Overwriting a memory saves its current state in history as usual. Other types have no
-  history, so check the diff before confirming.
+- Overwriting a bookmark saves its current state in history as usual, so a restore from a backup
+  can itself be undone with `restore <history-id>`.
 - Exit codes: 0 restored or nothing to restore; 1 a write failed or a bookmark named in `--ids`
   could not be restored (the others still are); 64 an `--ids` entry is not in the backup; 130
   declined, cancelled, or no input on stdin without `--yes`.
@@ -647,14 +648,14 @@ The stamp belongs to the text it vouches for: changing the content or title clea
 
 ### Removing a Secret for Good: `delete --force`
 
-A plain delete is not enough for a secret: a memory's text stays in history, and deleted text of any type lingers in the database files (full-text index, free pages, write-ahead log). `--force` removes the bookmark, its history and these traces.
+A plain delete is not enough for a secret: its text stays in history, `_env_` included, and deleted text lingers in the database files (full-text index, free pages, write-ahead log). `--force` removes the bookmark, its history and these traces.
 
 ```bash
 bkmr delete --force 42
 ```
 
 - It always asks; `--yes` is rejected (exit 64). The prompt shows the title, never the content, so the secret does not end up in terminal scrollback or agent transcripts.
-- It also works on an ID that is already deleted. For a memory it purges the leftover history; for an `_env_` secret deleted earlier it reports the ID as not found (exit 1), but scrubs the files anyway.
+- It also works on an ID that is already deleted: it purges the leftover history. An ID without any, e.g. an `_env_` secret deleted before 8.7.0 when only memories kept history, is reported as not found (exit 1), but the files are scrubbed anyway.
 - If another process is reading the database, it fails (exit 1) because the text can still be on disk. Close that process and run it again.
 - Copies of the file still hold the text: migration backups (`*_backup_YYYYMMDD.db`) and your own backups. Remove them yourself.
 
