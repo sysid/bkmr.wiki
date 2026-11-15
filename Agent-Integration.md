@@ -215,7 +215,7 @@ bkmr restore <history_id> --dry-run                  #   pick the state, check t
 bkmr restore <history_id>                            #   restore it
 ```
 
-Stamp only what was checked against a source just now: a stamp on a memory the agent merely read tells later reviews to skip it. Semantics and edge cases: [Memory History and Undo](Basic-Usage#memory-history-and-undo), [verify](Basic-Usage#recording-a-check-verify).
+Stamp only what was checked against a source just now: a stamp on a memory the agent merely read tells later reviews to skip it. Semantics and edge cases: [History and Undo](Basic-Usage#history-and-undo), [verify](Basic-Usage#recording-a-check-verify).
 
 ### What NOT to Store
 
@@ -390,13 +390,15 @@ Same schema as `search --json` (single-element array). `access_count` and `acces
 [
   {
     "history_id": 7,                                   // integer, the argument of `bkmr restore`
-    "bookmark_id": 42,                                 // integer, also for a deleted memory
+    "bookmark_id": 42,                                 // integer, also for a deleted bookmark
     "change": "delete",                                // "update" or "delete": what replaced this state
     "changed_at": "2026-11-08T15:56:06+00:00",         // ISO 8601 datetime
     "url": "content",                                  // string, the saved state
     "title": "Saved title",                            // string
     "description": "",                                 // string
-    "tags": ",_mem_,fact,database,"                    // comma-delimited string (NOT array)
+    "tags": ",_mem_,fact,database,",                   // comma-delimited string (NOT array)
+    "opener": null,                                    // string or null
+    "file_path": null                                  // string or null: source file of an import
   }
 ]
 ```

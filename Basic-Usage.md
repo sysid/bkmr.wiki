@@ -513,37 +513,36 @@ done
 bkmr delete 42                                  # asks for confirmation
 bkmr delete 42,43,44
 bkmr delete --yes 42                            # no prompt: for scripts and agents
-bkmr delete $(bkmr search -t deprecated --np)   # bulk: only memories have history; others need a backup
+bkmr delete $(bkmr search -t deprecated --np)   # bulk: each one stays restorable from history
 ```
 
 Declining the prompt exits with 130, and so does a `delete` without `--yes` that finds no input on stdin. A script never mistakes a skipped delete for success.
 
-What a delete leaves behind depends on the bookmark type:
+The same for every bookmark type:
 
 ```
-                   bkmr delete 42                    bkmr delete --force 42
-                   ──────────────                    ──────────────────────
-agent memory       gone from search,                 gone, history purged,
-(_mem_)            last state kept in history        database files scrubbed
-                   → bkmr restore brings it back     → cannot be undone
-
-any other type     gone, no history;                 gone, database files
-(_env_, URL, …)    text lingers in the DB files      scrubbed
-                   → bkmr restore --from <backup>
+bkmr delete 42                         bkmr delete --force 42
+──────────────                         ──────────────────────
+gone from search,                      gone, history purged,
+last state kept in history             database files scrubbed
+→ bkmr restore brings it back          → cannot be undone
 ```
 
-### Memory History and Undo
+A plain delete keeps the text in history. To remove something for good, a secret for example,
+use `delete --force`; it also works on a bookmark that is already deleted.
 
-When the content, title, tags or description of an agent memory (`_mem_`) change, or the memory is deleted, bkmr saves the previous state. Saved states never show up in search. Changing only the opener or embedding flag saves nothing, and other bookmark types keep no history.
+### History and Undo
+
+When the content, title, tags, description, opener or source file path of a bookmark change, or the bookmark is deleted, bkmr saves the previous state. This holds for every type alike. Saved states never show up in search. Access counts, `verify` stamps, the embedding flag, and a source file's mtime and hash save nothing. Before 8.7.0 only agent memories (`_mem_`) kept history.
 
 ```bash
-bkmr history 42          # saved states of memory 42, newest first (default: 20)
-bkmr history             # all memories: finds the ID of a deleted one
+bkmr history 42          # saved states of bookmark 42, newest first (default: 20)
+bkmr history             # all bookmarks: finds the ID of a deleted one
 bkmr history 42 --json
 bkmr history 42 -p       # each change as a unified diff, like git log -p
 bkmr history -p 3506 | delta   # same, rendered by delta (piped output is plain)
 bkmr restore 7 --dry-run # what restoring entry 7 would change, as a diff; writes nothing
-bkmr restore 7           # bring back history entry 7 under the memory's own ID
+bkmr restore 7           # bring back history entry 7 under the bookmark's own ID
 ```
 
 ```
@@ -551,19 +550,20 @@ $ bkmr history 42
 7   #42   delete   2026-11-08 15:56 UTC   Prod DB port
 6   #42   update   2026-11-08 15:50 UTC   Prod DB port
 │    │                                    └ title of the saved state
-│    └ memory ID
+│    └ bookmark ID
 └ history ID, the argument of restore
 ```
 
 - `restore` saves the current state first, so a restore can itself be undone.
-- A deleted memory returns under its old ID (IDs are never reused), with its opener, embedding flag and source file. Creation time and access count start anew, and it has no `verified_at`.
-- An existing memory imported from a file cannot be restored in place: change the file instead.
+- A changed bookmark gets back its content, title, tags, description and opener.
+- A deleted bookmark returns under its old ID (IDs are never reused), with its opener, embedding flag and source file. Creation time and access count start anew, and it has no `verified_at`.
+- An existing bookmark imported from a file cannot be restored in place: change the file instead.
 
 #### Diffs: `history -p` and `restore --dry-run`
 
 Both print unified diffs, colored on a terminal and plain with `--no-color` or when piped, so
-`| delta` works. A memory is diffed as one document: `title:`, `tags:` and `description:` lines,
-a blank line, then the content.
+`| delta` works. A bookmark is diffed as one document: `title:`, `tags:` and `description:` lines,
+`opener:` and `file:` lines when set, a blank line, then the content.
 
 ```
 $ bkmr history 42 -p
@@ -578,20 +578,20 @@ $ bkmr history 42 -p
 +Production PostgreSQL runs on port 5433.
 ```
 
-- `history -p` needs a memory ID and cannot be combined with `--json`. Each entry is compared
-  with the next newer one, the newest with the memory as it is now; a `delete` entry is compared
-  with `/dev/null`. If the memory lost its `_mem_` tag and was then deleted, history kept no
-  state after its last update, and that entry says so instead of showing a diff.
-- `restore <hid> --dry-run` compares the memory as it is now (`/dev/null` if deleted) with the
+- `history -p` needs a bookmark ID and cannot be combined with `--json`. Each entry is compared
+  with the next newer one, the newest with the bookmark as it is now; a `delete` entry is compared
+  with `/dev/null`. A bookmark deleted before 8.7.0 after losing its `_mem_` tag has no state
+  after its last update, and that entry says so instead of showing a diff.
+- `restore <hid> --dry-run` compares the bookmark as it is now (`/dev/null` if deleted) with the
   bookmark `restore` would write. It runs the same checks and fails where `restore` would fail,
-  e.g. for an imported memory or when another bookmark now has the saved content. If nothing
+  e.g. for an imported bookmark or when another bookmark now has the saved content. If nothing
   would change, it says so on stderr.
 - A last line that gains or loses its newline shows as a change, marked
   `\ No newline at end of file` like in git.
 
 ### Restoring from a JSON Backup
 
-History covers memories only. For every bookmark type, a backup is the output of `search --json`,
+History lives in the same database file. A backup outside it is the output of `search --json`,
 and `restore --from` brings back what changed or was deleted since:
 
 ```bash
