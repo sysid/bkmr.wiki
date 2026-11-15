@@ -54,7 +54,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr skill install <dir>` | Install the bkmr-memory agent skill |
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
-| `bkmr info` | Show config and embedding status |
+| `bkmr info` | Show config, embedding and history status, and settings per bookmark type |
 | `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones |
 | `bkmr load-json <file>` | Add bookmarks in bulk from a JSON array (skips existing URL/content) |
 | `bkmr lsp` | Start LSP server for editor integration |
