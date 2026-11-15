@@ -216,6 +216,8 @@ bkmr restore <history_id> --dry-run                  #   pick the state, check t
 bkmr restore <history_id>                            #   restore it
 ```
 
+Undo reaches back as far as `[history.retention]` allows: 10 saved states per memory by default ([History Retention](Configuration#history-retention)).
+
 Stamp only what was checked against a source just now: a stamp on a memory the agent merely read tells later reviews to skip it. Semantics and edge cases: [History and Undo](Basic-Usage#history-and-undo), [verify](Basic-Usage#recording-a-check-verify).
 
 ### Finding Memories Due for Review

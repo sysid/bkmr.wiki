@@ -513,7 +513,8 @@ done
 bkmr delete 42                                  # asks for confirmation
 bkmr delete 42,43,44
 bkmr delete --yes 42                            # no prompt: for scripts and agents
-bkmr delete $(bkmr search -t deprecated --np)   # bulk: each one stays restorable from history
+bkmr delete $(bkmr search -t deprecated --np)   # bulk: each one stays restorable from history,
+                                                # unless its type's history retention is 0
 ```
 
 Declining the prompt exits with 130, and so does a `delete` without `--yes` that finds no input on stdin. A script never mistakes a skipped delete for success.
@@ -528,12 +529,14 @@ last state kept in history             database files scrubbed
 → bkmr restore brings it back          → cannot be undone
 ```
 
-A plain delete keeps the text in history. To remove something for good, a secret for example,
+A plain delete keeps the text in history, unless the type's [history retention](Configuration#history-retention) is 0. To remove something for good, a secret for example,
 use `delete --force`; it also works on a bookmark that is already deleted.
 
 ### History and Undo
 
 When the content, title, tags, description, opener or source file path of a bookmark change, or the bookmark is deleted, bkmr saves the previous state. This holds for every type alike. Saved states never show up in search. Access counts, `verify` stamps, the embedding flag, and a source file's mtime and hash save nothing, nor do the same tags stored in another form. Before 8.7.0 only agent memories (`_mem_`) kept history.
+
+Each bookmark keeps its 10 newest saved states; older ones are removed when bkmr next changes or deletes it. The limit is set per type in [`[history.retention]`](Configuration#history-retention), and `0` keeps none, so a change or delete of that type cannot be undone. Before 8.7.0 history was never pruned: an upgraded database loses states beyond the limit as each bookmark is next written.
 
 ```bash
 bkmr history 42          # saved states of bookmark 42, newest first (default: 20)
@@ -555,7 +558,7 @@ $ bkmr history 42
 └ history ID, the argument of restore
 ```
 
-- `restore` saves the current state first, so a restore can itself be undone.
+- `restore` saves the current state first, so a restore can itself be undone (unless the type's retention is 0). At the limit, saving it removes the oldest state, which may be the one just restored.
 - A changed bookmark gets back its content, title, tags, description and opener.
 - A deleted bookmark returns under its old ID (IDs are never reused), with its opener and embedding flag. Creation time and access count start anew, and it has no `verified_at`.
 - A bookmark imported from a file keeps history, so `history -p` shows what each import or edit changed, but it cannot be restored: the file decides its content. If it still exists, change the file. If it was deleted, restore the file and run `import-files` again; added back from history it would point at a file that may be gone, and `import-files --delete-missing` would delete it again. A bookmark detached from its file can be restored.

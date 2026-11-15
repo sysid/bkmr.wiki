@@ -64,6 +64,10 @@ model = "NomicEmbedTextV15"  # 768 dims, good default
 _snip_ = "off"
 _mem_ = "always"
 
+# Saved states kept per bookmark, per type; default 10 (see "History Retention" below)
+[history.retention]
+_mem_ = 50
+
 # Base paths for portable file imports
 [base_paths]
 SCRIPTS_HOME = "$HOME/scripts"
@@ -278,6 +282,24 @@ Interactive mode automatically detects your preferred bindings:
 Precedence: `always` > explicit request (`--embed`, `--no-embed`, or the `EMBEDDABLE` value saved in the editor) > mode. The type is taken from the final tags, so `_snip_` given as a plain tag counts too.
 
 Listed keys override the default; the others keep it. `bkmr info` prints the effective policy. See [Managing Embeddings](Search-and-Discovery#managing-embeddings) for the flags, the editor and how to apply a change to existing bookmarks.
+
+## History Retention
+
+`[history.retention]` sets how many saved states ([History and Undo](Basic-Usage#history-and-undo)) each bookmark keeps, per bookmark type. The keys are those of `[embeddings.policy]`; each defaults to 10.
+
+```toml
+[history.retention]
+_mem_ = 50   # agent memories keep a longer trail
+_env_ = 0    # keep no old states of environment bookmarks
+```
+
+- Counted per bookmark, newest first. When bkmr changes or deletes a bookmark, its states beyond the limit are removed in the same write.
+- `0` keeps none: a change or a plain delete of that type cannot be undone.
+- A changed limit applies to each bookmark on its next change or delete, not to all at once.
+- The type is the one the bookmark has after the write; for a delete, the type it had.
+- Writes that bypass bkmr (`sqlite3`, an older bkmr) still save history, but nothing is removed until bkmr next writes that bookmark.
+
+Listed keys override the default; the others keep it. A mistyped key or a negative number is an error. `bkmr info` prints the effective limits.
 
 ## Base Paths Configuration
 
