@@ -105,15 +105,16 @@ Transform bookmarked scripts into callable shell functions:
 bkmr search --shell-stubs
 
 # Example output:
-# backup-database() { bkmr open --no-edit 123 -- "$@"; }
-# if [ -n "${BASH_VERSION-}" ]; then export -f backup-database; fi
-# deploy-app() { bkmr open --no-edit 124 -- "$@"; }
-# if [ -n "${BASH_VERSION-}" ]; then export -f deploy-app; fi
+# function backup-database { command bkmr open --no-edit 123 -- "$@"; }
+# if [ -n "${BASH_VERSION-}" ]; then builtin export -f backup-database; fi
+# function deploy-app { command bkmr open --no-edit 124 -- "$@"; }
+# if [ -n "${BASH_VERSION-}" ]; then builtin export -f deploy-app; fi
 ```
 
 The function name comes from the bookmark title. Bash also exports the functions to child
 processes; zsh only defines them. Two bookmarks with the same title produce the same function
-name, and the later one wins.
+name, and the later one wins. A title that names an existing command, builtin or alias (`cd`,
+`export`, `ll`) still sources cleanly, but the function then shadows it in your shell.
 
 **Dynamic loading** (always fresh, recommended):
 ```bash
