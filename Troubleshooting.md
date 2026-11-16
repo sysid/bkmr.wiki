@@ -484,8 +484,10 @@ source <(bkmr search --shell-stubs)
 # Check if function name conflicts with existing command
 type backup-database
 
-# If conflict, use namespacing
-bkmr search --shell-stubs | sed 's/^/bkmr_/' > ~/.config/bkmr/functions.sh
+# If conflict, use namespacing: prefix the function names and their export
+bkmr search --shell-stubs \
+  | sed -E 's/^([A-Za-z0-9_-]+)\(\)/bkmr_\1()/; s/export -f /export -f bkmr_/' \
+  > ~/.config/bkmr/functions.sh
 source ~/.config/bkmr/functions.sh
 ```
 

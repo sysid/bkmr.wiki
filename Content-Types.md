@@ -106,10 +106,14 @@ bkmr search --shell-stubs
 
 # Example output:
 # backup-database() { bkmr open --no-edit 123 -- "$@"; }
-# export -f backup-database
+# if [ -n "${BASH_VERSION-}" ]; then export -f backup-database; fi
 # deploy-app() { bkmr open --no-edit 124 -- "$@"; }
-# export -f deploy-app
+# if [ -n "${BASH_VERSION-}" ]; then export -f deploy-app; fi
 ```
+
+The function name comes from the bookmark title. Bash also exports the functions to child
+processes; zsh only defines them. Two bookmarks with the same title produce the same function
+name, and the later one wins.
 
 **Dynamic loading** (always fresh, recommended):
 ```bash
