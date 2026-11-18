@@ -819,6 +819,14 @@ bkmr completion zsh    > ~/.zfunc/_bkmr
 bkmr completion fish   > ~/.config/fish/completions/bkmr.fish
 ```
 
+Nushell (`nu` works as an alias for `nushell`), run inside `nu`:
+
+```nu
+bkmr completion nushell | save -f ($nu.default-config-dir | path join bkmr.nu)
+# then add this line to your config.nu:
+source bkmr.nu
+```
+
 ## Related Pages
 
 - **[Getting Started](Getting-Started)** — 5-minute introduction
