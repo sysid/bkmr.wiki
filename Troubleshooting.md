@@ -1032,7 +1032,7 @@ bkmr -dd open <id> 2>&1 | grep -i "template"
 
 ## Exit Codes
 
-Scripts can use these exit codes. `bkmr --help` lists them too, and `delete`, `clear-embeddings`, `import-files` and `skill install` explain theirs in their own `--help`.
+Scripts can use these exit codes. `bkmr --help` lists them too, and `delete`, `restore`, `backfill`, `import-files` and `skill install` explain theirs in their own `--help`.
 
 | Code | Meaning |
 |---|---|

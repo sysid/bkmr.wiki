@@ -758,7 +758,7 @@ An access is recorded when you or a tool explicitly request one bookmark and bkm
 | Picker: `Enter`, also with `--stdout` | `Ctrl-O` / `Ctrl-Y` on a shell script: this copies a `bkmr open` command, and running it counts |
 | Picker: `Ctrl-O`, `Ctrl-Y`, `Ctrl-P` | LSP completion and `get_snippet` |
 | Prompt: `<n>`, `y`, `t` | |
-| Choosing a result at the `hsearch` / `sem-search` prompt | |
+| Choosing a result at the `hsearch` prompt | |
 
 An attempt counts even if the action then fails. If the count can't be saved, bkmr warns and still delivers the content, except for prompt `t`, which fails because recording is all it does.
 

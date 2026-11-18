@@ -38,8 +38,7 @@ it `---URL---`, and in JSON it is `url`.
   ───                    ──────                   ───
   bkmr add ...    →    bkmr search ...    →    bkmr open <id>
   bkmr import-files     bkmr search --fzf       (action depends on
-                        bkmr sem-search          system tag)
-                        bkmr hsearch
+                        bkmr hsearch             system tag)
 ```
 
 ## Tags
@@ -151,14 +150,15 @@ bkmr stores everything in a local SQLite database:
 
 ## Search Methods
 
-bkmr provides four search engines plus an interactive mode:
+bkmr provides three search commands plus an interactive mode:
 
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                    Search Methods                          │
 ├──────────┬──────────┬────────────┬─────────────────────────┤
-│  search  │sem-search│  hsearch   │  search --fzf           │
-│  (FTS5)  │(vectors) │(FTS+sem)   │  (interactive)          │
+│  search  │ hsearch  │  hsearch   │  search --fzf           │
+│  (FTS5)  │--mode    │(FTS+sem)   │  (interactive)          │
+│          │ semantic │            │                         │
 ├──────────┼──────────┼────────────┼─────────────────────────┤
 │ Keyword  │ Meaning  │ Both via   │ Any of the above +      │
 │ matching │ matching │ RRF fusion │ fuzzy text filtering    │
@@ -188,7 +188,7 @@ bkmr search --fzf -t python          # Pre-filtered fuzzy search
 
 **4. Semantic Search (Local, Offline)**
 ```bash
-bkmr sem-search "deploy automation"
+bkmr hsearch --mode semantic "deploy automation"
 # Finds conceptually similar content — no API keys needed
 ```
 

@@ -239,15 +239,19 @@ Search by meaning rather than keywords. Runs **fully offline** using local embed
 Uses [fastembed](https://github.com/Anush008/fastembed-rs) (ONNX Runtime) for embeddings, stored in [sqlite-vec](https://github.com/asg017/sqlite-vec) for fast nearest-neighbor search.
 
 ```bash
-# Semantic search
-bkmr sem-search "containerized application security"
+# Semantic search: hits ranked by cosine similarity
+bkmr hsearch --mode semantic "containerized application security"
 
 # Limit results
-bkmr sem-search "deploy automation" --limit 5
+bkmr hsearch --mode semantic "deploy automation" --limit 5
 
 # Non-interactive mode
-bkmr sem-search "microservice patterns" --np
+bkmr hsearch --mode semantic "microservice patterns" --np
 ```
+
+Semantic mode has all `hsearch` features (tag filters, `--json`, `--fzf`); see
+[Hybrid Search](#hybrid-search). Without embeddings it finds nothing and says to run
+`bkmr backfill`.
 
 First use downloads the embedding model (~500MB depending on model, one-time). Cache: `~/.cache/bkmr/models/` (override with `FASTEMBED_CACHE_DIR`).
 
@@ -278,6 +282,9 @@ bkmr backfill --dry-run
 
 # Remove vectors of non-embeddable bookmarks, without re-embedding anything
 bkmr backfill --prune
+
+# Delete all embeddings and content hashes, after asking, without re-embedding
+bkmr backfill --clear
 
 # Preview what would be removed
 bkmr backfill --prune --dry-run
@@ -319,7 +326,7 @@ model = "NomicEmbedTextV15"  # default
 | `BGESmallENV15` | 384 | Good for English |
 | `BGEM3` | 1024 | Largest, most accurate |
 
-After changing models, run `bkmr backfill --force` to regenerate all embeddings. Dimension mismatches are detected automatically.
+After changing models, run `bkmr backfill --force` to regenerate all embeddings. Dimension mismatches are detected automatically: `hsearch` then fails and names `bkmr backfill --force`.
 
 ### Privacy
 
@@ -361,14 +368,33 @@ bkmr hsearch "kubernetes configuration"
 
 # Exact mode: FTS only, skip semantic search
 bkmr hsearch "kubernetes configuration" --mode exact
+
+# Semantic mode: semantic search only, skip FTS
+bkmr hsearch "kubernetes configuration" --mode semantic
 ```
 
-| | `hybrid` (default) | `exact` |
-|---|---|---|
-| Finds | Keyword matches plus the bookmarks closest in meaning, even if they share no words | Keyword matches only |
-| Multiple words | Keyword side needs all of them; meaning side compares the whole text | All must occur, in any order, not necessarily adjacent |
-| Unrelated results | Possible: closeness has no cutoff | No |
-| Needs embedding model | Yes; without embeddings it returns keyword matches only | No |
+| | `hybrid` (default) | `exact` | `semantic` |
+|---|---|---|---|
+| Finds | Keyword matches plus the bookmarks closest in meaning, even if they share no words | Keyword matches only | The bookmarks closest in meaning only |
+| Multiple words | Keyword side needs all of them; meaning side compares the whole text | All must occur, in any order, not necessarily adjacent | Compares the whole text |
+| Unrelated results | Possible: closeness has no cutoff | No | Possible: closeness has no cutoff |
+| Needs embedding model | Yes; without embeddings it returns keyword matches only | No | Yes; without embeddings it finds nothing |
+
+### Where a Hit Came From
+
+Every hit reports which search found it, so you can tell real matches from loosely related ones:
+
+| Mode | `keyword_match` | `similarity` |
+|------|-----------------|--------------|
+| exact | `true` (every hit) | missing |
+| hybrid, found by keywords only | `true` | missing |
+| hybrid, found by both | `true` | e.g. `0.71` |
+| hybrid, found by meaning only | `false` | e.g. `0.64` |
+| semantic | missing | e.g. `0.64` |
+
+`similarity` is the cosine similarity between the query and the bookmark (1 = same meaning). It
+compares hits within one search well; as an absolute threshold it depends on the embedding model.
+The interactive list marks hits as `[kw]` and `sim 0.712`.
 
 `exact` does not mean exact string or phrase match. It ignores case, punctuation and word endings, so `deploying` finds `deploy` and `c++` finds `c`. For phrases, `AND`/`OR`/`NOT` or `prefix*`, use `bkmr search`.
 
@@ -445,9 +471,9 @@ Why: in hybrid mode the same text is also embedded, where operators like `NOT oa
 | Command | Best For |
 |---------|----------|
 | `search` | Precise keyword/phrase matching, FTS5 power syntax, column-specific queries |
-| `sem-search` | Finding conceptually related content when you don't know the exact words |
 | `hsearch` | General-purpose queries where you want both keyword precision and conceptual recall |
 | `hsearch --mode exact` | Same as `hsearch` but skipping semantic search (FTS-only with RRF output format) |
+| `hsearch --mode semantic` | Finding conceptually related content when you don't know the exact words |
 
 ### Output Formats
 
@@ -455,12 +481,17 @@ Why: in hybrid mode the same text is also embedded, where operators like `NOT oa
 # Interactive (default): colored output with prompt to open results
 bkmr hsearch "docker networking"
 
-# JSON: structured output with rrf_score for scripting
+# JSON: structured output with rrf_score, similarity and keyword_match for scripting
 bkmr hsearch "docker networking" --json
 
-# Piped: tab-delimited (id, title, url, rrf_score)
+# Piped: tab-delimited (id, title, url, rrf_score, similarity, keyword_match)
 bkmr hsearch "docker networking" | head -5
 ```
+
+Piped output always has one line of six columns per hit. `similarity` and `keyword_match`
+(`1`/`0`) are empty where they do not apply, so the layout does not depend on `--mode`. In title
+and url, a backslash, tab, newline or carriage return is written as `\\`, `\t`, `\n` or `\r`, so
+multi-line snippet or markdown content stays on its line.
 
 ## Advanced Search Techniques
 

@@ -41,7 +41,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr search <query>` | Full-text search |
 | `bkmr search --fzf` | Interactive fuzzy search |
 | `bkmr hsearch <query>` | Hybrid search (FTS + semantic with RRF) |
-| `bkmr sem-search <query>` | Semantic search (local, offline) |
+| `bkmr hsearch --mode semantic <query>` | Semantic search only (local, offline) |
 | `bkmr open <id>` | Open/execute bookmark |
 | `bkmr edit <id>` | Edit bookmark (smart editing) |
 | `bkmr update <id>` | Change tags, title, description, content, opener or embedding |
@@ -55,7 +55,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr tags` | List all tags |
 | `bkmr import-files <path>` | Import files with frontmatter |
 | `bkmr info` | Show config, embedding and history status, and settings per bookmark type |
-| `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones |
+| `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones; `--clear` deletes all |
 | `bkmr load-json <file>` | Add bookmarks in bulk from a JSON array (skips existing URL/content) |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |

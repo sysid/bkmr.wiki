@@ -44,7 +44,7 @@ Outputs structured JSON instead of human-formatted text. Available on `search`, 
 
 ### `--np` (non-interactive)
 
-Suppresses the selection prompt after `search`, `hsearch` and `sem-search`. Without it, they may pause waiting for user input — breaking agent workflows. Always use `--np` in automated contexts.
+Suppresses the selection prompt after `search` and `hsearch`. Without it, they may pause waiting for user input — breaking agent workflows. Always use `--np` in automated contexts.
 
 `delete` has its own prompt: use `delete --yes`. Without it and with no input on stdin, `delete` deletes nothing and exits 130.
 
@@ -427,10 +427,17 @@ This combines FTS keyword precision with semantic recall, returns structured JSO
     "tags": ",_mem_,fact,database,",                   // comma-delimited string (NOT array)
     "created_at": "2026-01-15T10:30:00+00:00",        // ISO 8601 datetime or null
     "verified_at": "2026-04-06T09:00:00+00:00",        // ISO 8601 datetime or null
-    "rrf_score": 0.032                                 // float, higher = more relevant
+    "rrf_score": 0.032,                                // float, higher = more relevant
+    "similarity": 0.71,                                // float, cosine similarity to the query
+    "keyword_match": true                              // bool, the keyword search found it
   }
 ]
 ```
+
+`rrf_score` only orders the hits. `similarity` says how close in meaning a hit is (1 = same
+meaning); it is missing if the semantic search did not return the hit. `keyword_match` is missing
+in `--mode semantic`, where the keyword search does not run. A hit with `keyword_match: false` and a
+low `similarity` is likely only loosely related: the semantic search has no cutoff.
 
 ### `show --json` Output
 
