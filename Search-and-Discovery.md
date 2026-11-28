@@ -167,6 +167,14 @@ bkmr search --Ntags-prefix _imported_ -t docker
 - `--ntags-prefix`: Combined with `--ntags` / `-n` (any may match)
 - `--Tags-prefix`: Combined with `--Tags` / `-T` (exclude if all match)
 - `--Ntags-prefix`: Combined with `--Ntags` / `-N` (exclude if any match)
+- `--exact-prefix`: Combined with `--exact` / `-e` (exact tag set)
+
+Each tag flag takes one value, so a shell wrapper that fixes `-N` would stop the caller from
+passing their own. The prefix flags avoid that: the wrapper sets the prefix, the caller still owns
+the plain flag. `search` and `hsearch` accept the same prefix flags.
+
+An invalid tag (e.g. one containing a space) is an error. It is not dropped silently: dropping an
+exclusion filter would widen the results.
 
 ## Interactive Fuzzy Search (FZF)
 
@@ -356,7 +364,13 @@ bkmr hsearch "deploy script" --fzf
 
 # Print the picked content instead, e.g. for a shell wrapper
 bkmr hsearch "deploy script" --fzf --stdout
+
+# Enhanced picker style, as in `search`
+bkmr hsearch "deploy script" --fzf --fzf-style enhanced
 ```
+
+The picker keeps the ranking and has the same
+[keyboard shortcuts](#keyboard-shortcuts) as `search --fzf`.
 
 `--stdout` only changes what the picker does; without `--fzf` it has no effect. With `--json`, the picker is skipped and JSON is printed.
 
@@ -419,6 +433,9 @@ bkmr hsearch -N deprecated,old "deployment script"
 
 # Exact tag match
 bkmr hsearch -e python,flask "web framework"
+
+# Prefix flags for shell wrappers, see Tag Prefix Filtering
+bkmr hsearch --Ntags-prefix _imported_ -N deprecated "deployment script"
 ```
 
 Tag filters are applied as a **pre-filter** before both search engines run, so both FTS and semantic results are scoped to the matching bookmarks.
