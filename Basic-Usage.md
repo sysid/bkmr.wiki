@@ -638,7 +638,9 @@ Restore 2 changed and 1 deleted bookmarks?  [y]es  [n]o  [s]elect  [d]iff:
   without `--blobs`, or edited since). Entries without an ID, e.g. a hand-written `load-json` file,
   are only counted.
 - Images the backup carries are checked against their sha and stored before their bookmark is
-  written. Images still stored are used as they are.
+  written, also when the image is still stored: an earlier entry of the same restore may remove
+  the last other reference to it. An image whose data is damaged (bytes or base64) costs only its
+  entry, planned as `missing-images`.
 - Overwriting a bookmark saves its current state in history as usual, so a restore from a backup
   can itself be undone with `restore <history-id>`.
 - Exit codes: 0 restored or nothing to restore; 1 a write failed or a bookmark named in `--ids`

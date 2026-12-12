@@ -308,7 +308,7 @@ bkmr load-json bookmarks.json --dry-run  # parse and count only
 ]
 ```
 
-Loading is additive and safe to repeat: an entry whose URL/content a bookmark already has is skipped, existing bookmarks are never changed, and `id` is ignored. A memory's URL/content is its text, so an entry with different text is a different memory and is added. Use `load-json` for migrations, seeding, or agent-generated bulk inserts; to bring back changed or deleted bookmarks from a `search --json` backup, use `bkmr restore --from FILE` ([Basic Usage](Basic-Usage#restoring-from-a-json-backup)).
+Loading is additive and safe to repeat: an entry whose URL/content a bookmark already has is skipped, existing bookmarks are never changed, and `id` is ignored. A memory's URL/content is its text, so an entry with different text is a different memory and is added. An export made with `search --json --blobs` carries its notes' images ([Images in Notes](Content-Types#images-in-notes)); `load-json` stores them, so it loads in a database that lacks them. A reference to an image that is neither stored nor carried intact fails the whole load, naming the sha, before anything is written; `--dry-run` fails the same way. Use `load-json` for migrations, seeding, or agent-generated bulk inserts; to bring back changed or deleted bookmarks from a `search --json` backup, use `bkmr restore --from FILE` ([Basic Usage](Basic-Usage#restoring-from-a-json-backup)).
 
 ### `load-json` vs `import-files`
 

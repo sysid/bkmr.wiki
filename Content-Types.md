@@ -218,7 +218,7 @@ bkmr blob get "$ref" > copy.webp        # bare sha or full reference; bytes unch
 - Every write of a bookmark's content (add, edit, update, import, restore) is refused if it references an image that is not stored, naming the sha.
 - The reference stays in the text, so full-text search finds every note using an image: `bkmr search <sha>`. Embeddings leave it out.
 
-**Lifecycle:** an image stays stored as long as any bookmark or saved [history](Basic-Usage#history-and-undo) state references it, and goes with the last one.
+**Lifecycle:** an image stays stored as long as any bookmark or saved [history](Basic-Usage#history-and-undo) state references it, and goes with the last one. An image no note has referenced yet (stored with `blob put`, note still to be written) is kept for a day, so other commands in between do not remove it; after that, the next removal of a bookmark or saved state deletes it.
 
 | Action | Image |
 |---|---|
@@ -230,7 +230,8 @@ bkmr blob get "$ref" > copy.webp        # bare sha or full reference; bytes unch
 
 **Limitations:**
 - Only a bookmark's content counts. A `bkmr-blob:` reference in a description is plain text: it is not checked and keeps nothing alive.
-- A `_md_` bookmark whose content is a path to a `.md` file renders references in that file, but they do not keep images alive: an image referenced only from a file is deleted with the next removal of a bookmark or saved state.
+- Images work only in content stored in bkmr. In a `_md_` bookmark whose content is a path to a `.md` file, references are not resolved: the page shows their alt text and bkmr warns on stderr. Only the stored content keeps an image alive and goes into a `--blobs` backup, so an image shown from a file would vanish later. `bkmr open --file note.md` is a preview, not a bookmark, and shows stored images: write a note in a file, check it, then add its content.
+- `bkmr open` writes the images into a temporary directory next to the page and leaves them there for the browser. `bkmr delete --force` removes an image from the database, not these copies; the OS clears its temporary directory on its own schedule.
 - If an image is missing at open time (database edited outside bkmr), the page shows its alt text and bkmr warns on stderr.
 
 ## Environment Variables (`_env_`)
