@@ -68,6 +68,10 @@ _mem_ = "always"
 [history.retention]
 _mem_ = 50
 
+# Largest image `bkmr blob put` accepts, in bytes; default 65536 (see "Image Size Limit" below)
+[blobs]
+max_size = 131072
+
 # Base paths for portable file imports
 [base_paths]
 SCRIPTS_HOME = "$HOME/scripts"
@@ -300,6 +304,18 @@ _env_ = 0    # keep no old states of environment bookmarks
 - Writes that bypass bkmr (`sqlite3`, an older bkmr) still save history; bkmr trims it when it next starts.
 
 Listed keys override the default; the others keep it. A mistyped key or a negative number is an error. `bkmr info` prints the effective limits.
+
+## Image Size Limit
+
+`[blobs] max_size` is the largest image, in bytes, that `bkmr blob put` stores ([Images in Notes](Content-Types#images-in-notes)). The default, 65536, fits a readable screenshot as lossless 16-colour WebP (45–55 KB for a dense one).
+
+```toml
+[blobs]
+max_size = 131072
+```
+
+- It applies to new images only. A lowered limit keeps the images already stored, and `restore --from` accepts larger ones, so old backups stay restorable.
+- A mistyped key is an error.
 
 ## Base Paths Configuration
 

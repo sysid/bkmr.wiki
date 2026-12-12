@@ -201,6 +201,38 @@ bkmr open --file README.md
 bkmr open --file ~/docs/project-notes.md
 ```
 
+### Images in Notes
+
+Images live in the database, next to the notes that show them: one file to back up, no broken links. A note references an image by the sha256 of its bytes:
+
+```bash
+ref=$(bkmr blob put shot.webp)          # prints bkmr-blob:<sha256>, nothing else on stdout
+cat shot.png | bkmr blob put -          # or read the image from stdin
+bkmr add "## Before\n![]($a)\n## After\n![]($b)" aws --title "ALB 404" -t md --no-web
+bkmr blob get "$ref" > copy.webp        # bare sha or full reference; bytes unchanged
+```
+
+- `bkmr open` writes each referenced image next to the rendered page and shows it where its reference stands. A note may reference any number of images, the same one more than once.
+- Accepted: PNG, JPEG, GIF and WebP, recognized by their leading bytes, up to `[blobs] max_size` (64 KiB by default, see [Configuration](Configuration#image-size-limit)). SVG is refused: the page is a local file, and an SVG can carry script. Storing the same bytes again returns the same reference.
+- bkmr only stores and returns bytes. Capturing, scaling and converting is the caller's job; see [Screenshot Notes from the Clipboard](Advanced-Workflows#screenshot-notes-from-the-clipboard-macos).
+- Every write of a bookmark's content (add, edit, update, import, restore) is refused if it references an image that is not stored, naming the sha.
+- The reference stays in the text, so full-text search finds every note using an image: `bkmr search <sha>`. Embeddings leave it out.
+
+**Lifecycle:** an image stays stored as long as any bookmark or saved [history](Basic-Usage#history-and-undo) state references it, and goes with the last one.
+
+| Action | Image |
+|---|---|
+| `bkmr delete <id>` | kept while the saved delete state can undo it |
+| history trimmed past the last state that references it | deleted |
+| `bkmr delete --force <id>` | deleted, and its bytes scrubbed from the database file |
+| edit that removes the image | kept until that saved state is trimmed |
+| image shared by two notes, one deleted for good | kept |
+
+**Limitations:**
+- Only a bookmark's content counts. A `bkmr-blob:` reference in a description is plain text: it is not checked and keeps nothing alive.
+- A `_md_` bookmark whose content is a path to a `.md` file renders references in that file, but they do not keep images alive: an image referenced only from a file is deleted with the next removal of a bookmark or saved state.
+- If an image is missing at open time (database edited outside bkmr), the page shows its alt text and bkmr warns on stderr.
+
 ## Environment Variables (`_env_`)
 
 **Default Action:** Print to stdout for shell sourcing

@@ -317,6 +317,32 @@ bsh deploy,prod  # Create new production deployment script
 bu https://example.com/docs api,reference  # Quick URL bookmark
 ```
 
+## Screenshot Notes from the Clipboard (macOS)
+
+bkmr stores and returns image bytes; capturing and shrinking is a small script around it ([Images in Notes](Content-Types#images-in-notes)). Prerequisites: `brew install pngpaste pngquant webp`.
+
+```bash
+#!/usr/bin/env bash
+# screenshot-note TITLE TAGS: store the clipboard image as a markdown note
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -r "$work"' EXIT
+pngpaste "$work/shot.png"                                               # clipboard -> PNG
+width=$(sips -g pixelWidth "$work/shot.png" | awk '/pixelWidth/ {print $2}')
+sips --resampleWidth $((width / 2)) "$work/shot.png" >/dev/null         # Retina 2x -> 1x
+pngquant --nofs --force --output "$work/shot.png" 16 "$work/shot.png"   # 16 colours, no dithering
+cwebp -lossless -quiet "$work/shot.png" -o "$work/shot.webp"
+ref=$(bkmr blob put "$work/shot.webp")
+bkmr add "![screenshot]($ref)" "screenshot,$2" --title "$1" -t md --no-web
+```
+
+Capture a region with `Cmd-Ctrl-Shift-4`, then run `screenshot-note 'ALB 404: listener rules evaluate twice' aws,alb`.
+
+- Drop the `sips` line for captures from a display that is not Retina: halving a 1x capture makes small text unreadable.
+- 16 colours keep text sharp; a dense screenshot ends up at 45–55 KB, under the default `[blobs] max_size` of 64 KiB.
+- To find the note by the text in the image, pass OCR output as `--description`: full-text search covers it (semantic search of `_md_` notes reads the content, not the description).
+- Linux: replace `pngpaste` with `wl-paste --type image/png > "$work/shot.png"` (Wayland) or `xclip -selection clipboard -t image/png -o > "$work/shot.png"` (X11), and `sips` with any resize tool. Not tested.
+
 ## Advanced Search Contexts
 
 ### Project-Specific References

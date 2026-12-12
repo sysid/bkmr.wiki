@@ -596,10 +596,12 @@ $ bkmr history 42 -p
 ### Restoring from a JSON Backup
 
 History lives in the same database file. A backup outside it is the output of `search --json`,
-and `restore --from` brings back what changed or was deleted since:
+and `restore --from` brings back what changed or was deleted since. `--blobs` adds the images of
+markdown notes ([Images in Notes](Content-Types#images-in-notes)) as base64; without it the backup
+has none, which keeps `search --json` small for scripts and agents:
 
 ```bash
-bkmr search --json > ~/backup/bkmr.json                # write a backup
+bkmr search --json --blobs > ~/backup/bkmr.json        # write a backup, images included
 bkmr restore --from ~/backup/bkmr.json                 # plan, then ask
 bkmr restore --from ~/backup/bkmr.json --ids 12,40     # only these bookmarks
 bkmr restore --from ~/backup/bkmr.json --yes           # everything, no prompt
@@ -630,9 +632,13 @@ Restore 2 changed and 1 deleted bookmarks?  [y]es  [n]o  [s]elect  [d]iff:
   bookmark returns under its old ID with the creation time from the backup. `verified_at`,
   access count and access time are never restored.
 - Nothing is deleted, and bookmarks the backup does not contain are not touched.
-- Skipped and shown in the plan: `conflict` (another bookmark has the backup's URL/content now) and
-  `file` (imported from a file, which decides its content: change it there). Entries without an
-  ID, e.g. a hand-written `load-json` file, are only counted.
+- Skipped and shown in the plan: `conflict` (another bookmark has the backup's URL/content now),
+  `file` (imported from a file, which decides its content: change it there) and `missing-images`
+  (the content references images that are neither stored nor carried intact by the backup: made
+  without `--blobs`, or edited since). Entries without an ID, e.g. a hand-written `load-json` file,
+  are only counted.
+- Images the backup carries are checked against their sha and stored before their bookmark is
+  written. Images still stored are used as they are.
 - Overwriting a bookmark saves its current state in history as usual, so a restore from a backup
   can itself be undone with `restore <history-id>`.
 - Exit codes: 0 restored or nothing to restore; 1 a write failed or a bookmark named in `--ids`
