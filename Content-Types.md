@@ -228,6 +228,18 @@ bkmr blob get "$ref" > copy.webp        # bare sha or full reference; bytes unch
 | edit that removes the image | kept until that saved state is trimmed |
 | image shared by two notes, one deleted for good | kept |
 
+`bkmr info` shows where the stored images stand:
+
+```
+Images:
+  Stored: 12 (540.2 KB), at most 64.0 KB each ([blobs] max_size)
+  Types: image/webp 11 (512.0 KB), image/png 1 (28.2 KB)
+  Referenced by bookmarks: 10, only by saved states: 1, by nothing yet: 1
+  Bookmarks with images: 8
+```
+
+"Only by saved states" are kept for undo; "by nothing yet" are images stored with `blob put` whose note is not written, removed after a day as described above.
+
 **Limitations:**
 - Only a bookmark's content counts. A `bkmr-blob:` reference in a description is plain text: it is not checked and keeps nothing alive.
 - Images work only in content stored in bkmr. In a `_md_` bookmark whose content is a path to a `.md` file, references are not resolved: the page shows their alt text and bkmr warns on stderr. Only the stored content keeps an image alive and goes into a `--blobs` backup, so an image shown from a file would vanish later. `bkmr open --file note.md` is a preview, not a bookmark, and shows stored images: write a note in a file, check it, then add its content.

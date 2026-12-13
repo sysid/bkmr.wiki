@@ -781,8 +781,8 @@ bkmr add --clone 42
 ### View Program Info
 
 ```bash
-# Show configuration, database path, embedding and history status, and per bookmark type:
-# count, embedding policy, history retention (Keep) and saved states
+# Show configuration, database path, embedding, history and image status, and per bookmark
+# type: count, embedding policy, history retention (Keep) and saved states
 bkmr info
 
 # Show database schema
