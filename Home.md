@@ -57,6 +57,7 @@ bkmr is a unified CLI store for URLs, code snippets, shell scripts, documents, a
 | `bkmr info` | Show config, embedding, history and image status, and settings per bookmark type |
 | `bkmr backfill` | Generate missing embeddings; `--prune` removes stale ones; `--clear` deletes all |
 | `bkmr load-json <file>` | Add bookmarks in bulk from a JSON array (skips existing URL/content) |
+| `bkmr blob put\|get\|list` | Store, read and list the [images in notes](Content-Types#images-in-notes) |
 | `bkmr lsp` | Start LSP server for editor integration |
 | `bkmr completion <shell>` | Generate shell completions |
 

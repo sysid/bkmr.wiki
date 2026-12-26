@@ -408,7 +408,11 @@ Every hit reports which search found it, so you can tell real matches from loose
 
 `similarity` is the cosine similarity between the query and the bookmark (1 = same meaning). It
 compares hits within one search well; as an absolute threshold it depends on the embedding model.
-The interactive list marks hits as `[kw]` and `sim 0.712`.
+The interactive list shows this after the ID, together with the RRF score:
+
+```
+1. Kubernetes security [7] (score: 0.0320) [kw] sim 0.701
+```
 
 `exact` does not mean exact string or phrase match. It ignores case, punctuation and word endings, so `deploying` finds `deploy` and `c++` finds `c`. For phrases, `AND`/`OR`/`NOT` or `prefix*`, use `bkmr search`.
 
@@ -495,7 +499,7 @@ Why: in hybrid mode the same text is also embedded, where operators like `NOT oa
 ### Output Formats
 
 ```bash
-# Interactive (default): colored output with prompt to open results
+# Interactive (default): numbered list in ranking order, then a prompt
 bkmr hsearch "docker networking"
 
 # JSON: structured output with rrf_score, similarity and keyword_match for scripting
@@ -504,6 +508,22 @@ bkmr hsearch "docker networking" --json
 # Piped: tab-delimited (id, title, url, rrf_score, similarity, keyword_match)
 bkmr hsearch "docker networking" | head -5
 ```
+
+The prompt is the same as for `search`. Numbers are positions in the list, not bookmark IDs:
+
+| Input | Action |
+|---|---|
+| `1 3` | Run the default action (open URL, copy snippet, run script, ...) |
+| `e 1 3` | Edit; `e` alone edits all |
+| `d 1 3` | Delete, after confirmation |
+| `y 1 3` | Copy URL/content to the clipboard |
+| `t 1 3` | Record an access |
+| `p 1 3` | Print the bookmark IDs; `p` alone prints all |
+| `h` | Help |
+| `q` or Enter | Quit |
+
+Unlike `search`, `hsearch` also prompts when there is only one hit: semantic search always returns
+the nearest bookmark, even an unrelated one, so it is never opened or run unasked.
 
 Piped output always has one line of six columns per hit. `similarity` and `keyword_match`
 (`1`/`0`) are empty where they do not apply, so the layout does not depend on `--mode`. In title

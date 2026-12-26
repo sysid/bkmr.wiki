@@ -189,6 +189,7 @@ bkmr add "~/documents/project-specs.md" specifications --type md
 - Interactive TOC sidebar with hierarchical navigation (H1-H3)
 - Footer with bookmark metadata: ID, tags, created, updated, last accessed, access count, source file (not shown for `bkmr open --file`)
 - Syntax highlighting, MathJax for LaTeX formulas
+- Mermaid diagrams from ` ```mermaid ` code blocks (loaded from a CDN; offline the page shows the diagram source)
 - Dark mode support (inherits system theme)
 - No template processing (avoids conflicts with markdown `{%}` syntax)
 
@@ -210,6 +211,7 @@ ref=$(bkmr blob put shot.webp)          # prints bkmr-blob:<sha256>, nothing els
 cat shot.png | bkmr blob put -          # or read the image from stdin
 bkmr add "## Before\n![]($a)\n## After\n![]($b)" aws --title "ALB 404" -t md --no-web
 bkmr blob get "$ref" > copy.webp        # bare sha or full reference; bytes unchanged
+bkmr blob list | head -5                # the five largest images
 ```
 
 - `bkmr open` writes each referenced image next to the rendered page and shows it where its reference stands. A note may reference any number of images, the same one more than once.
@@ -239,6 +241,14 @@ Images:
 ```
 
 "Only by saved states" are kept for undo; "by nothing yet" are images stored with `blob put` whose note is not written, removed after a day as described above.
+
+`bkmr blob list` shows the single images, largest first, one tab-separated line each: size in bytes, MIME type, time stored (UTC) and sha256. To find the notes that show the largest one:
+
+```bash
+bkmr search "$(bkmr blob list | head -1 | cut -f4)"
+```
+
+The size is that of the image file, the number `[blobs] max_size` limits. The database file grows by slightly more, because SQLite stores whole pages, and it does not shrink when an image is deleted: the freed space is reused. `bkmr delete --force` also compacts the file.
 
 **Limitations:**
 - Only a bookmark's content counts. A `bkmr-blob:` reference in a description is plain text: it is not checked and keeps nothing alive.
